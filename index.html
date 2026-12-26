@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Capi Personal simple</title>
+<!--
+  ============================================================
+  CAPI PERSONAL — VERSIÓN SIMPLE PARA APRENDER
+  Todo vive en este único archivo HTML:
+    1) El diseño está en la zona de estilos (colores y tamaños).
+    2) El contenido está en el cuerpo de la página (textos y botones).
+    3) El comportamiento está al final (respuestas del chat).
+  Busca la palabra EDITAR en el código para encontrar las zonas
+  seguras para practicar: proyectos, reglas y respuestas.
+  ============================================================
+-->
+<style>
+  /* ============================================================
+     CAPI PERSONAL — FUTURISTA (esfera 4: partículas violeta/cian)
+     EDITAR: colores de toda la página en este bloque.
+     ============================================================ */
+  :root{
+    color-scheme:dark;
+    --fondo:#04050a;
+    --lateral:rgba(10,13,24,.92);
+    --borde:rgba(148,163,255,.16);
+    --borde-fuerte:rgba(167,139,250,.45);
+    --texto:#eef1ff;
+    --texto-suave:#9aa3c4;
+    --hover:rgba(129,140,248,.12);
+    --burbuja:rgba(99,102,241,.16);
+    --principal:#7c3aed;
+    --principal-texto:#ffffff;
+    --grabando:#e879f9;
+    --violeta:#a855f7;
+    --magenta:#e879f9;
+    --cian:#38bdf8;
+    --cristal:rgba(13,16,30,.72);
+    --sombra:0 18px 50px rgba(0,0,0,.5);
+    --velo:rgba(3,4,10,.86);
+    --anillo:rgba(56,189,248,.35);
+    --degradado:linear-gradient(135deg,#a855f7,#6366f1 52%,#06b6d4);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 620px at 78% -10%,rgba(124,58,237,.14),rgba(124,58,237,0) 60%),
+      radial-gradient(900px 560px at 8% 108%,rgba(8,145,178,.10),rgba(8,145,178,0) 60%),
+      var(--fondo);
+    background-attachment:fixed;
+    color:var(--texto);
+    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  /* Estrellas muy tenues al fondo, como el espacio de la esfera 4 */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.55),transparent 100%),
+      radial-gradient(1px 1px at 84% 14%,rgba(165,243,252,.5),transparent 100%),
+      radial-gradient(1.5px 1.5px at 66% 38%,rgba(216,180,254,.45),transparent 100%),
+      radial-gradient(1px 1px at 28% 64%,rgba(255,255,255,.4),transparent 100%),
+      radial-gradient(1px 1px at 92% 72%,rgba(255,255,255,.45),transparent 100%),
+      radial-gradient(1.5px 1.5px at 45% 86%,rgba(165,243,252,.4),transparent 100%),
+      radial-gradient(1px 1px at 6% 88%,rgba(216,180,254,.4),transparent 100%),
+      radial-gradient(1px 1px at 55% 8%,rgba(255,255,255,.35),transparent 100%);
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0}
+  :focus-visible{outline:2px solid var(--cian);outline-offset:2px}
+
+  /* ---------- Barra superior: cristal oscuro ---------- */
+  header{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 20px;border-bottom:1px solid var(--borde);
+    background:rgba(6,8,16,.72);
+    -webkit-backdrop-filter:blur(18px) saturate(1.3);
+    backdrop-filter:blur(18px) saturate(1.3);
+    position:sticky;top:0;z-index:20;
+  }
+  .monograma{
+    width:36px;height:36px;flex:0 0 auto;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,rgba(232,121,249,.35),rgba(99,102,241,.12) 55%,rgba(6,182,212,.18));
+    border:1px solid var(--borde-fuerte);color:#ddd6fe;
+    display:grid;place-items:center;
+    box-shadow:0 0 18px rgba(124,58,237,.35),inset 0 0 12px rgba(56,189,248,.18);
+  }
+  .monograma svg{width:22px;height:22px;display:block}
+  header h1{font-size:1rem;font-weight:600;letter-spacing:.03em;margin:0;line-height:1.25}
+  header .subtitulo{
+    margin:1px 0 0;color:var(--texto-suave);font-size:.68rem;line-height:1.25;
+    letter-spacing:.18em;text-transform:uppercase;
+  }
+  .acciones-cabecera{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .boton-sonido{
+    flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+    border:1px solid var(--borde);background:var(--cristal);
+    display:grid;place-items:center;color:var(--texto);
+    transition:border-color .2s ease,background .2s ease;
+  }
+  .boton-sonido:hover{background:var(--hover);border-color:var(--borde-fuerte)}
+  .boton-sonido svg{width:20px;height:20px;display:block}
+  .boton-sonido[aria-pressed="false"]{color:var(--texto-suave)}
+  .oculto{display:none}
+  .boton-icono,.panel-cabecera,.fondo-panel{display:none}
+  .boton{
+    min-height:40px;padding:8px 16px;border-radius:999px;
+    border:1px solid var(--borde);background:var(--cristal);
+    font-size:.9rem;font-weight:500;
+    transition:border-color .2s ease,background .2s ease;
+  }
+  .boton:hover{background:var(--hover);border-color:var(--borde-fuerte)}
+  .boton-principal{background:var(--degradado);border-color:transparent;color:var(--principal-texto)}
+  .boton-principal:hover{background:var(--degradado);opacity:.9}
+
+  /* ---------- Distribución: panel + chat ---------- */
+  .distribucion{display:grid;grid-template-columns:264px 1fr;align-items:stretch;min-height:calc(100dvh - 61px)}
+
+  /* Panel lateral limpio, como ChatGPT/Claude: solo nombres cortos.
+     El detalle de cada cosa se abre al tocarla, no vive aquí. */
+  .panel-lateral{
+    background:linear-gradient(180deg,rgba(14,17,32,.94),rgba(7,9,18,.96));
+    border-right:1px solid var(--borde);
+    padding:18px 14px 16px;display:flex;flex-direction:column;gap:24px;
+    position:sticky;top:61px;align-self:start;
+    height:calc(100dvh - 61px);overflow-y:auto;
+    scrollbar-width:thin;scrollbar-color:rgba(129,140,248,.35) transparent;
+  }
+  .panel-lateral h2{
+    font-size:.8rem;font-weight:600;letter-spacing:.02em;
+    color:var(--texto-suave);margin:0 10px 6px;
+  }
+  .lista-lateral{display:grid;gap:2px}
+
+  .nuevo-chat{
+    display:flex;align-items:center;gap:10px;width:100%;
+    min-height:46px;padding:10px 12px;border-radius:14px;text-align:left;
+    border:1px solid var(--borde-fuerte);
+    background:linear-gradient(135deg,rgba(124,58,237,.20),rgba(6,182,212,.10));
+    font-size:.95rem;font-weight:600;color:var(--texto);
+    transition:background .2s ease,border-color .2s ease;
+  }
+  .nuevo-chat:hover{background:linear-gradient(135deg,rgba(124,58,237,.30),rgba(6,182,212,.16))}
+  .nuevo-chat .mas{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+    background:var(--degradado);color:#fff;display:grid;place-items:center;
+  }
+  .nuevo-chat .mas svg{width:14px;height:14px;display:block}
+
+  /* Fila corta del panel: chats, proyectos, memoria y ajustes */
+  .fila-lateral{
+    display:flex;align-items:center;gap:10px;width:100%;
+    min-height:40px;padding:8px 10px;border-radius:10px;text-align:left;
+    font-size:.93rem;line-height:1.35;color:#d7dbf2;
+    transition:background .18s ease,color .18s ease;
+  }
+  .fila-lateral:hover{background:var(--hover);color:var(--texto)}
+  .fila-lateral.activa{background:rgba(124,58,237,.18);color:#fff}
+  .fila-lateral svg{flex:0 0 auto;width:18px;height:18px;color:#8b93b8}
+  .fila-lateral:hover svg,.fila-lateral.activa svg{color:var(--cian)}
+  .fila-lateral .nombre-fila{
+    flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .contador-memoria{
+    flex:0 0 auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+    background:rgba(129,140,248,.16);color:#c7d2fe;
+    font-size:.75rem;font-weight:600;display:grid;place-items:center;
+  }
+  .pie-lateral{margin-top:auto;border-top:1px solid var(--borde);padding-top:10px}
+
+  /* ---------- Detalle al tocar: proyecto, memoria o ajustes ---------- */
+  .detalle-fondo{
+    position:fixed;inset:0;z-index:50;
+    display:grid;place-items:center;
+    padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(2,3,8,.66);
+    -webkit-backdrop-filter:blur(10px) saturate(1.25);
+    backdrop-filter:blur(10px) saturate(1.25);
+  }
+  .detalle-fondo[hidden]{display:none}
+  .detalle-caja{
+    width:min(560px,100%);max-height:calc(100dvh - 64px);overflow-y:auto;
+    background:linear-gradient(180deg,rgba(19,23,42,.97),rgba(9,11,22,.98));
+    border:1px solid var(--borde-fuerte);border-radius:24px;
+    box-shadow:var(--sombra),0 0 44px rgba(99,102,241,.16);
+    padding:22px 24px 26px;
+    animation:detalle-entra .25s cubic-bezier(.22,1,.36,1);
+    scrollbar-width:thin;scrollbar-color:rgba(129,140,248,.35) transparent;
+  }
+  @keyframes detalle-entra{
+    from{opacity:0;transform:translateY(10px) scale(.98)}
+    to{opacity:1;transform:none}
+  }
+  @media (prefers-reduced-motion:reduce){.detalle-caja{animation:none}}
+  .detalle-cabecera{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .detalle-cabecera h2{font-size:1.25rem;font-weight:600;margin:0;line-height:1.3;flex:1 1 auto;min-width:0}
+  .cerrar-detalle{
+    flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+    border:1px solid var(--borde);background:var(--cristal);color:var(--texto);
+    display:grid;place-items:center;
+  }
+  .cerrar-detalle:hover{background:var(--hover);border-color:var(--borde-fuerte)}
+  .cerrar-detalle svg{width:18px;height:18px;display:block}
+  .detalle-seccion[hidden]{display:none}
+  .detalle-etiqueta{
+    margin:0 0 6px;font-size:.7rem;font-weight:600;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--cian);
+  }
+  .detalle-texto{margin:0;color:#d7dbf2;line-height:1.6}
+  .siguiente-paso{
+    margin-top:18px;padding:14px 16px;border-radius:16px;
+    background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.30);
+  }
+  .siguiente-paso strong{display:block;font-size:.85rem;margin-bottom:3px;color:#ddd6fe}
+  .siguiente-paso p{margin:0;color:#d7dbf2;font-size:.93rem;line-height:1.55}
+  .detalle-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .detalle-caja h3{font-size:.95rem;font-weight:600;margin:22px 0 10px}
+  .detalle-caja h3:first-child{margin-top:0}
+  .detalle-caja .ayuda{margin:0 0 14px;color:var(--texto-suave);font-size:.9rem;line-height:1.5}
+  .detalle-nota{margin:18px 0 0;color:#6f7799;font-size:.82rem;line-height:1.55}
+
+  .reglas{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+  .reglas li{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.5;color:#d7dbf2}
+  .reglas .punto{flex:0 0 auto;color:var(--violeta);font-size:.85rem;min-width:14px}
+
+  /* ---------- Conectores del asistente (en Ajustes) ----------
+     Tu asistente revisa tus cosas con tus permisos; capi ayuda
+     por detrás a redactar, revisar código y trabajar proyectos. */
+  .roles-asistente{
+    padding:14px 16px;border-radius:16px;margin-bottom:14px;
+    background:linear-gradient(135deg,rgba(124,58,237,.14),rgba(6,182,212,.07));
+    border:1px solid rgba(167,139,250,.30);
+    display:grid;gap:8px;
+  }
+  .roles-asistente p{margin:0;color:#d7dbf2;font-size:.92rem;line-height:1.55}
+  .roles-asistente strong{color:#e9d5ff}
+  .lista-conectores{border-top:1px solid var(--borde)}
+  .conector{
+    display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;
+    align-items:start;padding:16px 2px;border-bottom:1px solid var(--borde);
+  }
+  .conector.seleccionado{background:rgba(124,58,237,.08)}
+  .conector-icono{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    font-size:.78rem;font-weight:700;letter-spacing:.02em;color:#e0e7ff;
+    background:radial-gradient(circle at 30% 25%,rgba(232,121,249,.32),rgba(99,102,241,.14) 55%,rgba(6,182,212,.20));
+    border:1px solid var(--borde-fuerte);
+    box-shadow:inset 0 0 14px rgba(56,189,248,.16);
+  }
+  .conector-info{min-width:0}
+  .conector-nombre{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .conector h4{margin:0;font-size:.98rem;font-weight:600;line-height:1.35}
+  .estado-conector{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.72rem;font-weight:600;color:#c7d2fe;
+    border:1px solid var(--borde);border-radius:999px;padding:3px 9px;
+    background:rgba(129,140,248,.10);white-space:nowrap;
+  }
+  .estado-conector::before{
+    content:"";width:7px;height:7px;border-radius:50%;
+    background:#8b93b8;flex:0 0 auto;
+  }
+  .conector p{margin:4px 0 9px;color:var(--texto-suave);font-size:.88rem;line-height:1.5}
+  .permisos{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+  .permisos li{
+    font-size:.74rem;line-height:1.35;padding:4px 9px;border-radius:999px;
+    border:1px solid var(--borde);color:#c7d2fe;background:rgba(129,140,248,.08);
+  }
+  .permisos li.aprobacion{
+    color:#f5d0fe;border-color:rgba(232,121,249,.38);background:rgba(217,70,239,.09);
+  }
+  .boton-conectar{
+    align-self:center;min-height:40px;padding:8px 15px;border-radius:999px;
+    border:1px solid var(--borde-fuerte);background:var(--cristal);
+    font-size:.88rem;font-weight:600;color:var(--texto);white-space:nowrap;
+    transition:background .2s ease,border-color .2s ease;
+  }
+  .boton-conectar:hover{background:var(--hover)}
+  .aviso-conector{
+    margin:16px 0 0;padding:13px 15px;border-radius:14px;
+    border:1px solid rgba(56,189,248,.35);background:rgba(8,145,178,.10);
+    color:#d9f4ff;font-size:.9rem;line-height:1.55;
+  }
+  .aviso-conector[hidden]{display:none}
+  @media (max-width:560px){
+    .conector{grid-template-columns:40px minmax(0,1fr);gap:11px;padding:15px 0}
+    .conector-icono{width:40px;height:40px;border-radius:12px}
+    .boton-conectar{grid-column:2;justify-self:start;min-height:44px;padding:9px 18px}
+  }
+
+  /* ---------- Voz y segundo plano (en Ajustes) ----------
+     Despertar por voz tipo Siri y trabajar por detrás.
+     Interruptores de prototipo: se mueven, pero no activan
+     escucha real en segundo plano (eso necesita la app). */
+  .frase-despertar{
+    padding:18px 18px 16px;border-radius:18px;margin-bottom:6px;text-align:center;
+    background:
+      radial-gradient(320px 150px at 50% -30%,rgba(168,85,247,.28),rgba(168,85,247,0) 70%),
+      linear-gradient(135deg,rgba(124,58,237,.14),rgba(6,182,212,.07));
+    border:1px solid rgba(167,139,250,.34);
+  }
+  .frase-despertar .frase{
+    margin:0;font-size:1.9rem;font-weight:300;letter-spacing:.02em;line-height:1.25;
+  }
+  .frase-despertar .frase strong{
+    font-weight:600;
+    background:linear-gradient(92deg,var(--magenta),var(--violeta) 45%,var(--cian));
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  .frase-despertar p{margin:6px auto 0;max-width:420px;color:#c3c9e6;font-size:.9rem;line-height:1.55}
+  .lista-interruptores{border-top:1px solid var(--borde);margin-top:10px}
+  .fila-interruptor{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;
+    align-items:center;padding:14px 2px;border-bottom:1px solid var(--borde);
+  }
+  .fila-interruptor h4{margin:0;font-size:.98rem;font-weight:600;line-height:1.35}
+  .fila-interruptor p{margin:3px 0 0;color:var(--texto-suave);font-size:.88rem;line-height:1.5}
+  .fila-interruptor .estado-interruptor{
+    display:block;margin-top:5px;font-size:.74rem;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;color:#8b93b8;
+  }
+  .fila-interruptor.encendida .estado-interruptor{color:var(--cian)}
+  .interruptor{
+    flex:0 0 auto;width:56px;height:44px;border-radius:999px;
+    display:grid;place-items:center;
+  }
+  .interruptor .pista{
+    position:relative;width:52px;height:30px;border-radius:999px;
+    background:rgba(129,140,248,.16);border:1px solid var(--borde);
+    transition:background .22s ease,border-color .22s ease,box-shadow .22s ease;
+  }
+  .interruptor .bola{
+    position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:#aab2d4;transition:transform .22s ease,background .22s ease;
+  }
+  .interruptor[aria-checked="true"] .pista{
+    background:var(--degradado);border-color:transparent;
+    box-shadow:0 6px 20px rgba(124,58,237,.40);
+  }
+  .interruptor[aria-checked="true"] .bola{transform:translateX(22px);background:#fff}
+  @media (prefers-reduced-motion:reduce){
+    .interruptor .pista,.interruptor .bola{transition:none}
+  }
+  .nota-honesta{
+    margin:16px 0 0;padding:13px 15px;border-radius:14px;
+    border:1px solid rgba(232,121,249,.32);background:rgba(217,70,239,.07);
+    color:#f3e2ff;font-size:.9rem;line-height:1.55;
+  }
+  .nota-honesta strong{color:#f5d0fe}
+
+  .memoria-form{display:grid;gap:10px}
+  .memoria-form label{font-size:.9rem;font-weight:500}
+  textarea,input[type="text"]{
+    width:100%;background:rgba(255,255,255,.04);border:1px solid var(--borde);border-radius:14px;
+    padding:11px 14px;min-height:46px;resize:vertical;color:var(--texto);
+    transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  textarea:focus,input[type="text"]:focus{
+    outline:none;border-color:var(--borde-fuerte);
+    box-shadow:0 0 0 3px rgba(124,58,237,.18);
+  }
+  textarea::placeholder,input::placeholder{color:#6f7799}
+  .nota{border-top:1px solid var(--borde);padding:12px 0 4px;margin-top:12px;font-size:.92rem}
+  .nota p{margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+  .nota-acciones{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+  .mini{
+    min-height:36px;padding:6px 12px;border-radius:999px;
+    font-size:.85rem;color:var(--texto-suave);
+  }
+  .mini:hover{background:var(--hover);color:var(--texto)}
+  .vacio{color:var(--texto-suave);font-size:.9rem;margin:12px 0 0}
+  .guardado{color:var(--cian);font-size:.85rem;min-height:1.2em;margin:0}
+
+  details summary{
+    cursor:pointer;font-size:.92rem;font-weight:500;color:var(--texto-suave);
+    min-height:40px;display:flex;align-items:center;
+  }
+  details summary:hover{color:var(--texto)}
+  details ol{margin:6px 0 0;padding-left:20px;color:var(--texto-suave);display:grid;gap:8px;font-size:.88rem;line-height:1.55}
+  details code{
+    background:rgba(129,140,248,.16);border-radius:6px;padding:1px 6px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;color:#c7d2fe;
+  }
+
+  /* ---------- Chat ---------- */
+  .chat{padding:36px 24px 28px}
+  .chat-interior{max-width:760px;margin:0 auto;display:flex;flex-direction:column}
+  /* Sin esfera en la página principal: solo saludo y chat limpio.
+     La esfera aparece únicamente al pulsar el botón de hablar. */
+  .saludo{text-align:center;margin:18px 0 22px}
+  .esfera-lienzo{width:100%;height:100%;display:block}
+  .saludo h2{
+    font-size:clamp(1.7rem,4vw,2.2rem);font-weight:300;letter-spacing:-.01em;
+    margin:0;line-height:1.2;color:#f4f6ff;
+  }
+  .saludo h2 .nombre{
+    font-weight:600;
+    background:linear-gradient(92deg,var(--magenta),var(--violeta) 45%,var(--cian));
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  .saludo p{margin:8px 0 0;color:var(--texto-suave);font-size:.95rem}
+
+  .mensajes{
+    display:flex;flex-direction:column;gap:22px;
+    overflow-y:auto;max-height:58vh;min-height:150px;
+    padding:4px 2px 16px;scroll-behavior:smooth;
+    scrollbar-width:thin;scrollbar-color:rgba(129,140,248,.4) transparent;
+  }
+  .mensaje{font-size:1rem;white-space:pre-wrap;word-break:break-word;line-height:1.65;color:#e6e9f8}
+  .mensaje.capi{align-self:stretch;max-width:100%}
+  .mensaje.leonardo{
+    align-self:flex-end;max-width:78%;
+    background:linear-gradient(135deg,rgba(124,58,237,.30),rgba(56,189,248,.16));
+    border:1px solid rgba(167,139,250,.35);
+    border-radius:22px 22px 6px 22px;padding:10px 18px;
+    box-shadow:0 10px 30px rgba(76,29,149,.25);
+  }
+  .mensaje .quien{
+    display:block;font-size:.66rem;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:#a78bfa;margin-bottom:5px;
+  }
+  .mensaje.leonardo .quien{display:none}
+  .escribiendo{color:var(--texto-suave);font-size:.92rem}
+  .escribiendo .puntos::after{content:"";animation:puntos 1.2s steps(4) infinite}
+  @keyframes puntos{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+  @media (prefers-reduced-motion:reduce){.mensajes{scroll-behavior:auto}.escribiendo .puntos::after{animation:none;content:"…"}}
+
+  .sugerencias{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+  .sugerencias[hidden]{display:none}
+  .sugerencia{
+    min-height:40px;padding:8px 16px;border-radius:999px;font-size:.88rem;
+    border:1px solid var(--borde);background:var(--cristal);color:var(--texto-suave);
+    transition:border-color .2s ease,color .2s ease,background .2s ease;
+  }
+  .sugerencia:hover{background:var(--hover);border-color:var(--borde-fuerte);color:var(--texto)}
+
+  /* ---------- Voz: micrófono junto a la caja de mensajes ---------- */
+  .boton-mic{
+    flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+    display:grid;place-items:center;color:var(--texto-suave);
+    transition:background .2s ease,color .2s ease;
+  }
+  .boton-mic:hover{background:var(--hover);color:var(--cian)}
+  .boton-mic svg{width:22px;height:22px;display:block}
+  .boton-mic.escuchando{
+    background:var(--degradado);color:#fff;
+    animation:pulso 1.6s ease-out infinite;
+  }
+  @keyframes pulso{
+    0%{box-shadow:0 0 0 0 rgba(168,85,247,.45)}
+    70%{box-shadow:0 0 0 13px rgba(56,189,248,0)}
+    100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}
+  }
+  @media (prefers-reduced-motion:reduce){.boton-mic.escuchando{animation:none}}
+  .estado-voz{
+    margin:0 8px 8px;color:var(--texto-suave);font-size:.82rem;line-height:1.4;
+    display:flex;align-items:center;gap:7px;
+  }
+  .estado-voz::before{
+    content:"";width:8px;height:8px;border-radius:50%;
+    background:rgba(148,163,255,.4);flex:0 0 auto;
+  }
+  .estado-voz.escuchando{color:var(--magenta);font-weight:600}
+  .estado-voz.escuchando::before{background:var(--magenta);box-shadow:0 0 10px var(--magenta)}
+  .estado-voz.pensando::before{background:var(--violeta);box-shadow:0 0 10px var(--violeta)}
+  .estado-voz.hablando::before{background:var(--cian);box-shadow:0 0 10px var(--cian)}
+
+  /* ============================================================
+     ESFERA DE VOZ 4 — partículas violeta/cian con onda luminosa.
+     La dibuja el lienzo (canvas) del final del archivo: gira en 3D,
+     respira al escuchar y la onda crece cuando capi habla.
+     ============================================================ */
+  .esfera-voz{
+    position:fixed;inset:0;z-index:60;
+    display:grid;place-items:center;
+    padding:24px 24px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:
+      radial-gradient(720px 520px at 50% 40%,rgba(76,29,149,.30),rgba(76,29,149,0) 65%),
+      radial-gradient(560px 420px at 50% 88%,rgba(8,145,178,.14),rgba(8,145,178,0) 65%),
+      var(--velo);
+    -webkit-backdrop-filter:blur(20px) saturate(1.3);
+    backdrop-filter:blur(20px) saturate(1.3);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .35s ease,visibility .35s ease;
+  }
+  .esfera-voz.visible{opacity:1;visibility:visible;pointer-events:auto}
+  .esfera-escena{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    max-width:560px;width:100%;
+    transform:translateY(10px) scale(.97);
+    transition:transform .4s cubic-bezier(.22,1,.36,1);
+  }
+  .esfera-voz.visible .esfera-escena{transform:none}
+  .esfera-envoltura{
+    position:relative;flex:0 0 auto;
+    width:min(80vw,384px);aspect-ratio:1/1;
+    margin-bottom:26px;
+  }
+  /* Órbitas finas inclinadas alrededor de la esfera */
+  .orbita{
+    position:absolute;inset:-4%;border-radius:50%;pointer-events:none;
+    border:1px solid rgba(56,189,248,.28);
+    transform:rotate(-16deg) scaleY(.34);
+    animation:orbita-uno 9s ease-in-out infinite alternate;
+  }
+  .orbita.dos{
+    inset:-9%;border-color:rgba(232,121,249,.20);
+    transform:rotate(13deg) scaleY(.30);
+    animation:orbita-dos 12s ease-in-out infinite alternate;
+  }
+  @keyframes orbita-uno{
+    from{transform:rotate(-20deg) scaleY(.34)}
+    to{transform:rotate(-11deg) scaleY(.38)}
+  }
+  @keyframes orbita-dos{
+    from{transform:rotate(9deg) scaleY(.30)}
+    to{transform:rotate(17deg) scaleY(.34)}
+  }
+  /* Anillos de pulso que salen de la esfera: lentos al pensar,
+     como respiración al escuchar y rápidos y marcados al hablar */
+  .anillo{
+    position:absolute;inset:9%;border-radius:50%;pointer-events:none;
+    border:1.5px solid var(--anillo);
+    animation:anillo-voz 3s ease-out infinite;
+  }
+  .anillo.dos{animation-delay:1.5s;border-color:rgba(232,121,249,.30)}
+  @keyframes anillo-voz{
+    0%{transform:scale(.92);opacity:.85}
+    100%{transform:scale(1.28);opacity:0}
+  }
+  .esfera-voz.escuchando .anillo{animation-duration:2.4s}
+  .esfera-voz.escuchando .anillo.dos{animation-delay:1.2s}
+  .esfera-voz.pensando .anillo{animation-duration:4.8s;opacity:.45}
+  .esfera-voz.pensando .anillo.dos{animation-delay:2.4s}
+  .esfera-voz.hablando .anillo{animation-duration:1.25s;border-width:2px}
+  .esfera-voz.hablando .anillo.dos{animation-delay:.62s}
+
+  .esfera-estado{
+    margin:0;font-size:1.6rem;font-weight:300;letter-spacing:.05em;line-height:1.3;color:#f4f6ff;
+  }
+  .ondas{display:flex;align-items:center;gap:5px;height:22px;margin:12px 0 4px}
+  .ondas span{
+    width:4px;height:18px;border-radius:999px;
+    background:linear-gradient(180deg,var(--magenta),var(--cian));
+    transform:scaleY(.35);transform-origin:center;
+    animation:onda-voz 1.1s ease-in-out infinite;
+  }
+  .ondas span:nth-child(2){animation-delay:.12s}
+  .ondas span:nth-child(3){animation-delay:.24s}
+  .ondas span:nth-child(4){animation-delay:.36s}
+  .ondas span:nth-child(5){animation-delay:.48s}
+  @keyframes onda-voz{
+    0%,100%{transform:scaleY(.3)}
+    50%{transform:scaleY(1)}
+  }
+  .esfera-voz.pensando .ondas span{animation-duration:2.2s;opacity:.55}
+  .esfera-voz.escuchando .ondas span{animation-duration:1.5s}
+  /* Al hablar, las barras saltan rápido y alto, como una voz de verdad */
+  .esfera-voz.hablando .ondas{height:30px}
+  .esfera-voz.hablando .ondas span{height:28px;animation-duration:.55s}
+  .esfera-voz.hablando .ondas span:nth-child(2){animation-delay:.07s}
+  .esfera-voz.hablando .ondas span:nth-child(3){animation-delay:.14s}
+  .esfera-voz.hablando .ondas span:nth-child(4){animation-delay:.21s}
+  .esfera-voz.hablando .ondas span:nth-child(5){animation-delay:.28s}
+  .esfera-texto{
+    margin:8px 0 0;color:#c3c9e6;font-size:1rem;line-height:1.55;
+    max-width:480px;min-height:1.55em;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .esfera-ayuda{
+    margin:16px 0 0;color:#7d86ab;font-size:.85rem;line-height:1.45;
+  }
+  .esfera-controles{display:flex;gap:16px;margin-top:26px}
+  .cerrar-voz,.mic-voz{
+    width:56px;height:56px;border-radius:50%;
+    border:1px solid var(--borde);background:var(--cristal);color:var(--texto);
+    display:grid;place-items:center;box-shadow:var(--sombra);
+    transition:border-color .2s ease,background .2s ease,opacity .2s ease;
+  }
+  .cerrar-voz:hover{background:var(--hover);border-color:var(--borde-fuerte)}
+  .cerrar-voz svg,.mic-voz svg{width:22px;height:22px;display:block}
+  .mic-voz{
+    background:var(--degradado);border-color:transparent;color:#fff;
+    box-shadow:0 12px 34px rgba(124,58,237,.45);
+  }
+  .mic-voz:hover{opacity:.9}
+  .esfera-voz.escuchando .mic-voz{animation:pulso 1.6s ease-out infinite}
+  @media (prefers-reduced-motion:reduce){
+    .esfera-voz.escuchando .mic-voz{animation:none}
+    .esfera-voz,.esfera-escena{transition:none}
+    .orbita,.anillo,.ondas span{animation:none}
+    .anillo{display:none}
+  }
+
+  /* ---------- Caja de mensajes: cristal con borde luminoso ---------- */
+  .compositor{
+    display:flex;gap:4px;align-items:flex-end;
+    border:1px solid rgba(148,163,255,.24);border-radius:28px;
+    padding:8px 8px 8px 20px;
+    background:var(--cristal);
+    -webkit-backdrop-filter:blur(16px) saturate(1.3);
+    backdrop-filter:blur(16px) saturate(1.3);
+    box-shadow:var(--sombra);
+    transition:border-color .25s ease,box-shadow .25s ease;
+  }
+  .compositor textarea{
+    flex:1;border:0;background:transparent;padding:9px 0;
+    min-height:40px;max-height:140px;resize:none;color:var(--texto);
+    box-shadow:none;
+  }
+  .compositor textarea:focus{outline:none;border:0;box-shadow:none}
+  .compositor:focus-within{
+    border-color:rgba(167,139,250,.65);
+    box-shadow:0 0 0 4px rgba(124,58,237,.14),0 18px 50px rgba(0,0,0,.5),0 0 34px rgba(99,102,241,.18);
+  }
+  .enviar{
+    flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+    background:var(--degradado);color:#fff;
+    font-size:1.05rem;line-height:1;display:grid;place-items:center;
+    box-shadow:0 8px 24px rgba(124,58,237,.45);
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  .enviar:hover{opacity:.92}
+  .enviar:active{transform:scale(.94)}
+  .pie-chat{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:10px;flex-wrap:wrap;margin-top:12px;
+  }
+  .pie-chat p{margin:0;color:#6f7799;font-size:.82rem}
+
+  /* ============================================================
+     MÓVIL (iPhone): app futurista a pantalla completa.
+     Esfera protagonista, chat limpio, escribir fijo abajo
+     y el panel guardado en el menú ☰.
+     ============================================================ */
+  @media (max-width:880px){
+    html,body{height:100%;overflow-x:hidden}
+    body{
+      height:100vh;height:100dvh;overflow:hidden;
+      display:flex;flex-direction:column;padding-bottom:0;
+    }
+    header{
+      flex:0 0 auto;gap:8px;
+      padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+    }
+    .monograma,header .subtitulo{display:none}
+    header h1{font-size:1.05rem}
+    .boton-icono{
+      display:grid;place-items:center;flex:0 0 auto;
+      width:44px;height:44px;border-radius:50%;color:var(--texto);
+    }
+    .boton-icono:active{background:var(--hover)}
+    .boton-icono svg{width:22px;height:22px;display:block}
+    .boton{min-height:44px;padding:8px 14px;font-size:.87rem}
+
+    .distribucion{display:block;flex:1 1 auto;min-height:0}
+    .chat{height:100%;padding:0}
+    .chat-interior{height:100%;max-width:none;min-width:0}
+
+    .saludo{margin:0;padding:18px 20px 4px}
+    .saludo h2{font-size:1.4rem}
+
+    .mensajes{
+      flex:1 1 auto;min-height:0;max-height:none;gap:18px;
+      padding:8px 18px 14px;overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+    }
+    .mensaje{font-size:1.02rem}
+    .mensaje.leonardo{max-width:86%;padding:10px 16px}
+
+    .sugerencias{
+      flex-wrap:nowrap;gap:8px;margin:0;padding:2px 16px 10px;
+      overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    }
+    .sugerencias::-webkit-scrollbar{display:none}
+    .sugerencia{
+      flex:0 0 auto;min-height:44px;padding:10px 16px;
+      font-size:.9rem;white-space:nowrap;color:var(--texto);
+    }
+
+    .estado-voz{margin:0;padding:0 20px 6px;font-size:.8rem}
+    .boton-sonido{width:44px;height:44px}
+    .boton-mic{width:44px;height:44px}
+    .esfera-envoltura{width:min(86vw,340px)}
+
+    .compositor{margin:0 12px;padding:6px 6px 6px 18px;border-radius:26px}
+    .compositor textarea{
+      min-height:44px;max-height:120px;padding:11px 0;
+      font-size:16px; /* 16px evita que iPhone haga zoom al tocar */
+    }
+    .enviar{width:44px;height:44px;font-size:1.15rem}
+    .pie-chat{
+      flex-wrap:nowrap;margin:0;
+      padding:4px 18px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    }
+    .pie-chat p{flex:1 1 auto;min-width:0;font-size:.78rem}
+    .pie-chat .mini{flex:0 0 auto;min-height:44px;padding:8px 10px}
+
+    .fondo-panel{
+      display:block;position:fixed;inset:0;z-index:30;
+      background:rgba(2,3,8,.62);opacity:0;pointer-events:none;
+      transition:opacity .25s ease;
+      -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    }
+    body.panel-abierto .fondo-panel{opacity:1;pointer-events:auto}
+    .panel-lateral{
+      display:none;
+      position:fixed;top:0;bottom:0;left:0;z-index:40;
+      width:min(86vw,320px);height:100dvh;border-right:1px solid var(--borde);
+      padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+      box-shadow:0 0 50px rgba(0,0,0,.6);
+    }
+    body.panel-abierto .panel-lateral{
+      display:flex;
+      animation:panel-entra .28s ease;
+    }
+    @keyframes panel-entra{
+      from{transform:translateX(-105%)}
+      to{transform:translateX(0)}
+    }
+    .panel-cabecera{
+      display:flex;align-items:center;justify-content:space-between;
+      margin:-4px -8px 4px 0;
+    }
+    .panel-cabecera strong{font-size:1rem;font-weight:600}
+    .nuevo-chat{min-height:50px}
+    .fila-lateral{min-height:46px;font-size:.97rem}
+    .detalle-fondo{padding:14px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .detalle-caja{padding:20px 18px 24px;border-radius:22px;max-height:calc(100dvh - 40px)}
+    .cerrar-detalle{width:44px;height:44px}
+    .reglas li{font-size:.95rem}
+    textarea,input[type="text"]{font-size:16px;min-height:52px}
+    .compositor textarea{min-height:44px}
+    .memoria-form .boton{width:100%;min-height:50px}
+    .nota{font-size:.95rem}
+    .mini{min-height:44px;padding:8px 14px;font-size:.9rem}
+    details summary{min-height:48px}
+    @media (prefers-reduced-motion:reduce){
+      .panel-lateral{animation:none}
+      .fondo-panel{transition:none}
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <button class="boton-icono" id="abrir-panel" type="button" aria-label="Abrir menú: chats, proyectos y memoria" aria-controls="panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+    </button>
+    <div class="monograma" aria-hidden="true">
+      <!-- Capibara mínima en un solo trazo: vive dentro del archivo, sin imágenes externas -->
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
+        <circle cx="30" cy="30" r="9"/>
+        <circle cx="70" cy="30" r="9"/>
+        <ellipse cx="50" cy="58" rx="34" ry="30"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Capi</h1>
+      <p class="subtitulo">Personal · versión simple</p>
+    </div>
+    <div class="acciones-cabecera">
+      <button class="boton-sonido" id="alternar-sonido" type="button" aria-pressed="true" aria-label="Silenciar la voz de capi" title="Silenciar la voz de capi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+          <g id="icono-sonido-on">
+            <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+          </g>
+          <g id="icono-sonido-off" class="oculto">
+            <path d="M16 9l6 6M22 9l-6 6"/>
+          </g>
+        </svg>
+      </button>
+      <button class="boton" id="descargar" type="button">Descargar HTML</button>
+    </div>
+  </header>
+
+  <div class="fondo-panel" id="fondo-panel" aria-hidden="true"></div>
+
+  <!-- Esfera de voz: solo aparece mientras hablas con capi por voz -->
+  <div class="esfera-voz" id="esfera-voz" role="dialog" aria-label="Conversación por voz con capi" aria-hidden="true">
+    <div class="esfera-escena">
+      <div class="esfera-envoltura" aria-hidden="true">
+        <div class="anillo"></div>
+        <div class="anillo dos"></div>
+        <canvas class="esfera-lienzo" id="esfera-grande"></canvas>
+      </div>
+      <p class="esfera-estado" id="esfera-estado">Escuchando</p>
+      <div class="ondas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="esfera-texto" id="esfera-texto">Habla ahora</p>
+      <p class="esfera-ayuda" id="esfera-ayuda">Puedes interrumpirme hablando</p>
+      <div class="esfera-controles">
+        <button class="mic-voz" id="mic-voz" type="button" aria-label="Hablar ahora: interrumpir a capi y que te escuche" title="Hablar ahora">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+          </svg>
+        </button>
+        <button class="cerrar-voz" id="cerrar-voz" type="button" aria-label="Terminar la conversación por voz" title="Terminar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="distribucion">
+
+    <!-- ================= PANEL LATERAL (en móvil: menú ☰) =================
+         Limpio como ChatGPT/Claude: nuevo chat, chats recientes cortos,
+         proyectos solo con el nombre, memoria como botón y ajustes abajo.
+         El detalle se abre solo al tocar cada cosa. -->
+    <aside class="panel-lateral" id="panel">
+      <div class="panel-cabecera">
+        <strong>Menú</strong>
+        <button class="boton-icono" id="cerrar-panel" type="button" aria-label="Cerrar menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="nuevo-chat" id="nuevo-chat" type="button">
+        <span class="mas" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        Nuevo chat
+      </button>
+
+      <section aria-labelledby="titulo-chats">
+        <h2 id="titulo-chats">Chats recientes</h2>
+        <div class="lista-lateral" id="lista-chats"></div>
+      </section>
+
+      <section aria-labelledby="titulo-proyectos">
+        <h2 id="titulo-proyectos">Proyectos</h2>
+        <div class="lista-lateral" id="lista-proyectos"></div>
+      </section>
+
+      <button class="fila-lateral" id="abrir-memoria" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/>
+        </svg>
+        <span class="nombre-fila">Memoria</span>
+        <span class="contador-memoria" id="contador-memoria" aria-label="notas guardadas">0</span>
+      </button>
+
+      <div class="pie-lateral">
+        <button class="fila-lateral" id="abrir-ajustes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="nombre-fila">Ajustes</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= CHAT ================= -->
+    <main class="chat">
+      <div class="chat-interior">
+        <div class="saludo">
+          <h2>¿En qué te ayudo, <span class="nombre">Leonardo</span>?</h2>
+        </div>
+
+        <div class="mensajes" id="mensajes" aria-live="polite"></div>
+
+        <!-- Ocultas al abrir: solo aparecen si Leonardo las pide -->
+        <div class="sugerencias" id="sugerencias" aria-label="Ideas para preguntar" hidden></div>
+
+        <p class="estado-voz" id="estado-voz" role="status">Listo para hablar</p>
+
+        <form class="compositor" id="form-chat">
+          <label for="entrada" style="position:absolute;left:-9999px">Escribe tu mensaje para capi</label>
+          <textarea id="entrada" rows="1" placeholder="Escribe tu mensaje…"></textarea>
+          <button class="boton-mic" id="boton-voz" type="button" aria-pressed="false" aria-label="Hablar con capi" title="Hablar con capi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3"/>
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+            </svg>
+          </button>
+          <button class="enviar" type="submit" aria-label="Enviar" title="Enviar">↑</button>
+        </form>
+        <div class="pie-chat">
+          <p>Respuestas simuladas por palabras clave.</p>
+          <button class="mini" id="limpiar-chat" type="button">Limpiar chat</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detalle: solo aparece al tocar un proyecto, Memoria o Ajustes -->
+  <div class="detalle-fondo" id="detalle" hidden>
+    <div class="detalle-caja" role="dialog" aria-modal="true" aria-labelledby="detalle-titulo">
+      <div class="detalle-cabecera">
+        <h2 id="detalle-titulo">Detalle</h2>
+        <button class="cerrar-detalle" id="cerrar-detalle" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <section class="detalle-seccion" id="detalle-proyecto" hidden>
+        <p class="detalle-etiqueta" id="detalle-proyecto-etiqueta"></p>
+        <p class="detalle-texto" id="detalle-proyecto-texto"></p>
+        <div class="siguiente-paso">
+          <strong>Siguiente paso</strong>
+          <p id="detalle-proyecto-siguiente"></p>
+        </div>
+        <div class="detalle-acciones">
+          <button class="boton boton-principal" id="preguntar-proyecto" type="button">Preguntar a capi</button>
+        </div>
+      </section>
+
+      <section class="detalle-seccion" id="detalle-memoria" hidden>
+        <p class="ayuda">Notas guardadas en este navegador. Puedes editarlas o borrarlas cuando quieras.</p>
+        <form class="memoria-form" id="form-memoria">
+          <label for="nueva-nota">Nueva nota</label>
+          <textarea id="nueva-nota" rows="2" placeholder="Ej.: Prefiero vídeos del universo con voz con energía"></textarea>
+          <button class="boton boton-principal" type="submit">Guardar en memoria</button>
+          <p class="guardado" id="aviso-guardado" role="status"></p>
+        </form>
+        <div id="lista-notas"></div>
+      </section>
+
+      <section class="detalle-seccion" id="detalle-ajustes" hidden>
+        <h3>Reglas de capi</h3>
+        <ul class="reglas" id="lista-reglas"></ul>
+
+        <h3>Voz y segundo plano</h3>
+        <div class="frase-despertar">
+          <p class="frase">Di <strong>«Hola capi»</strong></p>
+          <p>Tu asistente despierta por tu voz, tipo Siri: aparece la esfera 4, te escucha y responde hablando. El resto del tiempo trabaja en segundo plano y no se ve.</p>
+        </div>
+        <p class="ayuda">Interruptores de prototipo: se pueden tocar para ver cómo quedaría, pero todavía no activan escucha ni trabajo real en segundo plano.</p>
+        <div class="lista-interruptores" id="lista-interruptores">
+          <div class="fila-interruptor encendida">
+            <div>
+              <h4>Despertar por voz</h4>
+              <p>Di «Hola capi» y tu asistente despierta, como Siri, sin tocar nada.</p>
+              <span class="estado-interruptor">Activado · prototipo</span>
+            </div>
+            <button class="interruptor" type="button" role="switch" aria-checked="true" data-nombre="Despertar por voz" aria-label="Despertar por voz diciendo Hola capi (prototipo)">
+              <span class="pista" aria-hidden="true"><span class="bola"></span></span>
+            </button>
+          </div>
+          <div class="fila-interruptor encendida">
+            <div>
+              <h4>Trabajar en segundo plano</h4>
+              <p>Por detrás revisa tu correo, tu WhatsApp, tus redes, tus recordatorios y tus proyectos, con los conectores y permisos que tú le des.</p>
+              <span class="estado-interruptor">Activado · prototipo</span>
+            </div>
+            <button class="interruptor" type="button" role="switch" aria-checked="true" data-nombre="Trabajar en segundo plano" aria-label="Trabajar en segundo plano revisando correo, WhatsApp, redes, recordatorios y proyectos (prototipo)">
+              <span class="pista" aria-hidden="true"><span class="bola"></span></span>
+            </button>
+          </div>
+          <div class="fila-interruptor encendida">
+            <div>
+              <h4>Avisar solo si importa</h4>
+              <p>En segundo plano no molesta: solo te avisa cuando algo importa de verdad. Lo demás te lo resume cuando tú se lo pidas.</p>
+              <span class="estado-interruptor">Activado · prototipo</span>
+            </div>
+            <button class="interruptor" type="button" role="switch" aria-checked="true" data-nombre="Avisar solo si importa" aria-label="Avisar solo si importa (prototipo)">
+              <span class="pista" aria-hidden="true"><span class="bola"></span></span>
+            </button>
+          </div>
+          <div class="fila-interruptor encendida">
+            <div>
+              <h4>Esfera 4 solo al hablar</h4>
+              <p>La esfera no vive en la página principal: aparece solo cuando hablas con tu asistente, y se mueve con su voz.</p>
+              <span class="estado-interruptor">Activado · prototipo</span>
+            </div>
+            <button class="interruptor" type="button" role="switch" aria-checked="true" data-nombre="Esfera 4 solo al hablar" aria-label="Esfera 4 solo al hablar (prototipo)">
+              <span class="pista" aria-hidden="true"><span class="bola"></span></span>
+            </button>
+          </div>
+          <div class="fila-interruptor encendida">
+            <div>
+              <h4>Conversación natural</h4>
+              <p>Si hablas mientras tu asistente te está informando de algo, se calla y te escucha: la puedes interrumpir como a una persona.</p>
+              <span class="estado-interruptor">Activado · prototipo</span>
+            </div>
+            <button class="interruptor" type="button" role="switch" aria-checked="true" data-nombre="Conversación natural" aria-label="Conversación natural con interrupción (prototipo)">
+              <span class="pista" aria-hidden="true"><span class="bola"></span></span>
+            </button>
+          </div>
+        </div>
+        <p class="aviso-conector" id="aviso-voz-segundo" role="status" hidden></p>
+        <p class="nota-honesta"><strong>Lo honesto:</strong> en una página web normal tu asistente no puede estar siempre escuchando en segundo plano en el iPhone. Para despertar con «Hola capi» y trabajar por detrás de verdad hace falta la versión real: una app en tu celular y un programa en tu computadora, con tus permisos. Aquí, por ahora, hablas con el micrófono junto a la caja de mensajes.</p>
+
+        <h3>Conectores de tu asistente</h3>
+        <div class="roles-asistente">
+          <p><strong>Tu asistente se encarga de tus cosas:</strong> revisa tu correo, tu WhatsApp, tus redes, tu celular y tu computadora, solo con los permisos que tú le des.</p>
+          <p><strong>capi ayuda por detrás:</strong> cuando tu asistente necesite redactar un correo, revisar código o trabajar en un proyecto, capi/Muse le ayuda. Tú apruebas antes de enviar, publicar, borrar o gastar.</p>
+        </div>
+        <p class="ayuda">Prototipo visual: todavía no se conecta ninguna cuenta real y aquí nunca se pide tu contraseña. En la versión real, cada botón abriría la pantalla oficial de permiso de ese servicio.</p>
+        <div class="lista-conectores" id="lista-conectores"></div>
+        <p class="aviso-conector" id="aviso-conector" role="status" hidden></p>
+
+        <h3>Sugerencias</h3>
+        <p class="ayuda">Solo aparecen cuando tú las pides, escribiendo «sugerencias» o con este botón.</p>
+        <button class="boton" id="ver-sugerencias" type="button">Ver sugerencias</button>
+
+        <h3>Aprender</h3>
+        <details>
+          <summary>Aprende a tocar este archivo</summary>
+          <ol>
+            <li>Descarga el HTML con el botón de arriba y ábrelo en VS Code.</li>
+            <li>Busca la palabra <code>EDITAR</code>: ahí están los proyectos, las reglas y las respuestas.</li>
+            <li>Cambia un texto o un color, guarda y recarga en Chrome. Si algo se rompe, deshaz con Ctrl+Z.</li>
+            <li>Empieza por algo pequeño: cambia el color <code>--fondo</code> y mira qué pasa.</li>
+          </ol>
+        </details>
+
+        <p class="detalle-nota">Versión simple en un solo HTML, para aprender. La versión seria sigue en Lovable y GitHub.</p>
+      </section>
+    </div>
+  </div>
+
+<script>
+/* ============================================================
+   EDITAR 1 — TUS PROYECTOS
+   Cambia nombres y descripciones, o añade uno copiando un bloque.
+   ============================================================ */
+var PROYECTOS = [
+  { nombre:"CitaSegura", corto:"CitaSegura", etiqueta:"Negocio", texto:"Reservas para barberías y peluquerías, para reducir las citas que no se presentan.", siguiente:"Que tu amigo barbero pruebe la demo y te diga qué le falta antes de venderla." },
+  { nombre:"Vídeos del universo", corto:"Vídeos del universo", etiqueta:"Vídeo", texto:"Vídeos cortos sin salir en cámara: curiosidades del universo con voz con energía o solo música.", siguiente:"Elegir el tema del próximo vídeo y preparar el guion corto con un gancho fuerte." },
+  { nombre:"Roblox", corto:"Roblox", etiqueta:"Juegos", texto:"Ideas y práctica creando experiencias y juegos.", siguiente:"Definir una idea pequeña y jugable antes de construir nada grande." },
+  { nombre:"¿Qué cocino hoy?", corto:"Recetas", etiqueta:"App", texto:"Recetas según los ingredientes que tienes en casa, con platos de Venezuela, Colombia y España.", siguiente:"Añadir tus recetas favoritas y probar qué sugiere con tu nevera real." },
+  { nombre:"CapiMail", corto:"CapiMail", etiqueta:"App", texto:"Prototipo de correo tipo Gmail con cuentas de prueba @capimail.app.", siguiente:"Decidir si lo dejas como práctica visual o si algún día quieres correo real con dominio propio." }
+];
+
+/* ============================================================
+   EDITAR 2 — LAS REGLAS DE CAPI
+   ============================================================ */
+var REGLAS = [
+  "Hablar en español y explicar simple, paso a paso, como tutor.",
+  "Trabajo detrás de cámara para clientes: nada de ser influencer.",
+  "Preservar lo que ya funciona; mejorar solo lo que falla.",
+  "Tu asistente revisa tus cosas con tus permisos; capi ayuda por detrás a redactar correos, revisar código y trabajar proyectos.",
+  "Enviar, publicar, borrar o gastar solo con tu aprobación.",
+  "Enseñar el porqué de cada paso, para que puedas hacerlo sin capi."
+];
+
+/* ============================================================
+   EDITAR 2b — CONECTORES DE TU ASISTENTE
+   Tu asistente es quien revisa tus cosas. capi/Muse queda como
+   ayuda por detrás: redactar, revisar código y proyectos.
+   Es un prototipo visual: no conecta cuentas reales ni pide
+   contraseñas. En la versión real, cada conexión pediría tu
+   permiso en la pantalla oficial de ese servicio.
+   ============================================================ */
+var CONECTORES = [
+  { nombre:"IA", icono:"IA",
+    texto:"ChatGPT y Claude para pensar y crear. capi/Muse queda como ayuda por detrás cuando tu asistente necesite redactar un correo, revisar código o trabajar en un proyecto.",
+    permisos:["Revisar","Redactar y programar","Gastar créditos solo con aprobación"] },
+  { nombre:"Correo", icono:"@",
+    texto:"Tu asistente revisa tu bandeja y prepara los borradores. Si necesita ayuda para redactar un correo bien, capi le ayuda por detrás.",
+    permisos:["Revisar","Redactar","Enviar solo con aprobación"] },
+  { nombre:"WhatsApp", icono:"WA",
+    texto:"Tu asistente revisa tus chats y prepara respuestas con tu tono; capi le ayuda a redactarlas si hace falta.",
+    permisos:["Revisar","Preparar respuestas","Enviar solo con aprobación"] },
+  { nombre:"Instagram", icono:"IG",
+    texto:"Tu asistente revisa mensajes, comentarios y estadísticas, y te prepara ideas y textos para publicar.",
+    permisos:["Revisar","Preparar publicaciones","Publicar solo con aprobación"] },
+  { nombre:"TikTok", icono:"TT",
+    texto:"Tu asistente revisa mensajes y estadísticas y te ayuda a preparar vídeos, guiones y textos.",
+    permisos:["Revisar","Preparar vídeos y textos","Publicar solo con aprobación"] },
+  { nombre:"YouTube", icono:"YT",
+    texto:"Tu asistente revisa comentarios y estadísticas y prepara títulos, descripciones y respuestas.",
+    permisos:["Revisar","Preparar textos","Publicar solo con aprobación"] },
+  { nombre:"Spotify", icono:"SP",
+    texto:"Tu asistente revisa tu música y te prepara listas según lo que escuchas.",
+    permisos:["Revisar","Preparar listas","Cambiar listas solo con aprobación"] },
+  { nombre:"GitHub / Lovable", icono:"GH",
+    texto:"Para tus proyectos: tu asistente revisa el código y capi le ayuda por detrás a corregirlo y mejorarlo.",
+    permisos:["Revisar código y proyectos","Preparar cambios","Publicar cambios o gastar créditos solo con aprobación"] },
+  { nombre:"Celular", icono:"CEL",
+    texto:"Avisos, calendario, contactos, fotos y ubicación, solo lo que tú permitas en los ajustes de tu teléfono.",
+    permisos:["Revisar lo que permitas","Preparar acciones","Enviar o borrar solo con aprobación"] },
+  { nombre:"Computadora", icono:"PC",
+    texto:"Archivos, proyectos y programas que tú permitas, para que tu asistente trabaje en tu PC.",
+    permisos:["Revisar lo que permitas","Trabajar en proyectos","Instalar, borrar o gastar solo con aprobación"] }
+];
+
+/* ============================================================
+   EDITAR 3 — MODOS Y RESPUESTAS SIMULADAS
+   Cada modo tiene palabras clave: si tu mensaje contiene una,
+   capi responde con ese texto. Añade tus propias palabras.
+   ============================================================ */
+var MODOS = [
+  { id:"codigo", nombre:"Código",
+    claves:["código","codigo","html","css","javascript","error","bug","programar","vs code","lovable","github","repo","zip"],
+    saludo:"Modo Código. Cuéntame qué quieres construir o qué error te salió, y lo resolvemos paso a paso.",
+    respuesta:"Vamos por partes, como tutor:\n1) Dime qué quieres que pase en pantalla.\n2) Buscamos juntos la pieza exacta del código (en este archivo, busca EDITAR).\n3) Cambiamos una sola cosa, guardamos y probamos.\n\nSi es un error, pégame el mensaje tal cual y te digo dónde mirar primero. Recuerda: la versión seria de Capi Personal vive en Lovable/GitHub; esta simple es tu cuaderno de práctica." },
+  { id:"video", nombre:"Vídeo",
+    claves:["vídeo","video","tiktok","reels","shorts","youtube","universo","luna","capcut","canva","guion","guión"],
+    saludo:"Modo Vídeo. ¿Universo con voz con energía o solo música, estilo meditativo?",
+    respuesta:"Para un vídeo corto que funcione sin salir en cámara:\n1) Gancho en los 2 primeros segundos: una pregunta o dato que sorprenda.\n2) Escenas en movimiento, no fotos quietas.\n3) Voz en español neutro con energía, o música si es estilo meditativo.\n4) Cierre con una frase que invite a comentar.\n\nDime el tema (la Luna, la cuarta dimensión, el sistema solar…) y te armo el guion corto." },
+  { id:"negocio", nombre:"Negocio",
+    claves:["negocio","cliente","vender","precio","dinero","barbería","barberia","citasegura","cobrar","mensual"],
+    saludo:"Modo Negocio. Pensemos en clientes reales y precios claros, sin humo.",
+    respuesta:"Plan simple y honesto:\n1) Un cliente real primero (tu amigo barbero con CitaSegura) y que lo pruebe gratis.\n2) Precio claro: instalación + una mensualidad pequeña que cubre alojamiento, copias y soporte; o pago único más alto si no quiere mensualidad.\n3) Nada de prometer ventas: vendes orden y menos citas perdidas.\n\n¿Quieres que practiquemos cómo se lo presentas a tu amigo?" },
+  { id:"aprender", nombre:"Aprender",
+    claves:["aprender","enseña","enséñame","tutorial","clase","explica","explícame","cómo funciona","como funciona","qué es","que es"],
+    saludo:"Modo Aprender. Te enseño viendo el paso a paso, una pieza pequeña cada vez.",
+    respuesta:"Así aprendemos tú y yo:\n1) Una idea pequeña por clase (hoy, por ejemplo: qué es un repo).\n2) La ves hacerse en vivo y te digo el porqué.\n3) La repites tú con un cambio mini.\n\nDime qué quieres entender hoy: ¿HTML, GitHub, Lovable, Canva, CapCut…?" },
+  { id:"investigar", nombre:"Investigar",
+    claves:["investigar","busca","buscar","compara","comparar","verifica","verificar","es verdad","precio de","cuánto cuesta","cuanto cuesta"],
+    saludo:"Modo Investigar. Dime qué quieres comprobar y te digo qué mirar y dónde.",
+    respuesta:"Para investigar bien:\n1) Separa el dato real del humo (si promete dinero fácil, sospecha).\n2) Compara al menos dos fuentes.\n3) Cuenta los costes escondidos: tiempo, comisiones, envíos, impuestos.\n\nPégame el enlace o el tema y lo revisamos juntos antes de gastar un euro." },
+  { id:"juegos", nombre:"Juegos",
+    claves:["juego","juegos","roblox","reino","medieval","capibara runner","jugar"],
+    saludo:"Modo Juegos. ¿Creamos algo nuevo o mejoramos Reino medieval o tu idea de Roblox?",
+    respuesta:"Para que un juego se entienda y enganche:\n1) Objetivo claro en 10 segundos: qué haces y cómo ganas.\n2) Tutorial guiado la primera vez, sin paredes de texto.\n3) Una mecánica divertida antes que gráficos grandes.\n\nDime la idea en una frase y la convertimos en prototipo jugable." }
+];
+
+var RESPUESTA_GENERAL = "Te escucho, Leonardo. En esta versión simple respondo por palabras clave. Si quieres ideas de qué pedirme, dime «sugerencias» y te las muestro.\n\nY recuerda la idea grande: este HTML es para practicar fácil; el Capi Personal serio sigue en Lovable, guardado en tu GitHub, y te lo voy enseñando por piezas.";
+
+/* ============================================================
+   EDITAR 4 — VOZ
+   Idioma para escucharte y para que capi te hable.
+   "es-ES" es español de España; "es-MX" es español de México.
+   ============================================================ */
+var VOZ_IDIOMA = "es-ES";
+
+/* ============================================================
+   A partir de aquí es la maquinaria. Puedes leerla para aprender,
+   pero no hace falta tocarla para practicar.
+   ============================================================ */
+var modoActivo = null;
+var mensajesEl = document.getElementById("mensajes");
+var entradaEl = document.getElementById("entrada");
+
+function escapar(texto){
+  return texto.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function bajarChat(){ mensajesEl.scrollTop = mensajesEl.scrollHeight; }
+
+function agregarMensaje(quien, texto){
+  var div = document.createElement("div");
+  div.className = "mensaje " + (quien === "capi" ? "capi" : "leonardo");
+  div.innerHTML = '<span class="quien">' + (quien === "capi" ? "Capi" : "Leonardo") + "</span>" + escapar(texto);
+  mensajesEl.appendChild(div);
+  bajarChat();
+}
+
+function respuestaPara(texto){
+  var t = " " + texto.toLowerCase() + " ";
+  if (t.indexOf("sugerencia") !== -1 || t.indexOf("qué te puedo preguntar") !== -1 ||
+      t.indexOf("que te puedo preguntar") !== -1 || t.indexOf("dame ideas") !== -1){
+    mostrarSugerencias();
+    return "Claro, Leonardo. Aquí tienes algunas ideas; toca una o escríbeme lo tuyo:";
+  }
+  /* Voz y segundo plano: despertar tipo Siri con «Hola capi» */
+  if (t.indexOf("segundo plano") !== -1 || t.indexOf("hola capi") !== -1 ||
+      t.indexOf("despierta") !== -1 || t.indexOf("despertar") !== -1 ||
+      t.indexOf("siri") !== -1){
+    return "Exacto, Leonardo, así queda en Ajustes → Voz y segundo plano:\n1) Dices «Hola capi» y tu asistente despierta por tu voz, tipo Siri.\n2) Aparece la esfera 4 solo al hablar, responde hablando y la puedes interrumpir: si hablas, se calla y te escucha.\n3) En segundo plano revisa tu correo, tu WhatsApp, tus redes, tus recordatorios y tus proyectos, y solo te avisa si algo importa.\n\nLo honesto: en esta página web no puede estar siempre escuchando en tu iPhone. Para eso hace falta la versión real: app en tu celular y programa en tu computadora, con tus permisos. Los interruptores de Ajustes son de prototipo, para ver cómo quedaría.";
+  }
+  /* Tu asistente manda en tus cosas; capi ayuda por detrás */
+  if (t.indexOf("whatsapp") !== -1 || t.indexOf(" wsp") !== -1){
+    return "Así trabajaría tu asistente con WhatsApp, Leonardo:\n1) Revisa tus chats y te avisa de lo importante.\n2) Prepara la respuesta con tu tono; si necesita ayuda para redactarla, capi le ayuda por detrás.\n3) No envía nada hasta que tú lo apruebes, salvo que tú le pongas una regla clara.\n\nLa conexión está en Ajustes → Conectores. Es un prototipo visual: todavía no conecta cuentas reales ni pide contraseñas.";
+  }
+  if (t.indexOf("correo") !== -1 || t.indexOf("email") !== -1 ||
+      t.indexOf("gmail") !== -1 || t.indexOf("redactar") !== -1 || t.indexOf("redacta") !== -1){
+    return "Claro, Leonardo. Así lo hacemos:\n1) Tu asistente revisa tu correo y prepara el borrador.\n2) Si necesita ayuda para redactarlo bien, capi le ayuda por detrás.\n3) Te enseña el correo listo y no se envía hasta que tú lo apruebes.\n\nDime para quién es, qué quieres decir y si lo quieres formal o cercano, y te preparo el primer borrador aquí. La conexión del correo está en Ajustes → Conectores (prototipo: aún no conecta cuentas reales).";
+  }
+  var pideConectores =
+    t.indexOf("conector") !== -1 || t.indexOf("conectar") !== -1 ||
+    t.indexOf("conecta ") !== -1 || t.indexOf("chatgpt") !== -1 ||
+    t.indexOf("claude") !== -1 || t.indexOf("mis redes") !== -1 ||
+    t.indexOf("redes sociales") !== -1 || t.indexOf("instagram") !== -1 ||
+    t.indexOf("spotify") !== -1 || t.indexOf("mi celular") !== -1 ||
+    t.indexOf("mi computadora") !== -1 || t.indexOf("mi ordenador") !== -1 ||
+    ((t.indexOf("revisa mi") !== -1 || t.indexOf("revisar mi") !== -1) &&
+      t.indexOf("código") === -1 && t.indexOf("codigo") === -1 && t.indexOf("html") === -1);
+  if (pideConectores){
+    return "Están en Ajustes → Conectores, Leonardo. Tu asistente tendría los suyos propios: IA (ChatGPT/Claude, con capi como ayuda por detrás), Correo, WhatsApp, Instagram, TikTok, YouTube, Spotify, GitHub/Lovable, Celular y Computadora.\n\nTu asistente revisa tus cosas con tus permisos, y capi/Muse le ayuda por detrás cuando necesite redactar un correo, revisar código o trabajar en un proyecto. Enviar, publicar, borrar o gastar, solo con tu aprobación.\n\nOjo: esto es un prototipo visual. Todavía no conecta cuentas reales ni pide contraseñas; en la versión real cada conexión pediría tu permiso en la pantalla oficial de ese servicio.";
+  }
+  /* Proyectos concretos primero */
+  for (var i = 0; i < PROYECTOS.length; i++){
+    if (t.indexOf(PROYECTOS[i].nombre.toLowerCase()) !== -1){
+      return PROYECTOS[i].nombre + ": " + PROYECTOS[i].texto + "\n\nSiguiente paso: " + PROYECTOS[i].siguiente;
+    }
+  }
+  if (t.indexOf("hola") !== -1 || t.indexOf("buenas") !== -1){
+    return "¡Hola, Leonardo! Soy capi. Escríbeme o háblame y te ayudo. Si quieres ideas, dime «sugerencias».";
+  }
+  if (t.indexOf("gracias") !== -1){
+    return "De nada, Leonardo. Para eso estoy: paso a paso y sin prisa. ¿Seguimos con otra pieza?";
+  }
+  if (t.indexOf("memoria") !== -1 || t.indexOf("recuerda") !== -1 || t.indexOf("nota") !== -1){
+    return "Toca «Memoria» en el menú de la izquierda (en el móvil, abre primero el menú de arriba) y se abre tu memoria: escribe una nota, pulsa «Guardar en memoria» y queda guardada en este navegador. Puedes editarla o borrarla cuando quieras.";
+  }
+  if (t.indexOf("descargar") !== -1 || t.indexOf("archivo") !== -1){
+    return "Pulsa «Descargar HTML» arriba y te bajas este mismo archivo completo: diseño, textos y respuestas en uno solo. Ábrelo en VS Code, busca la palabra EDITAR y practica cambiando textos y colores.";
+  }
+  if (t.indexOf("micrófono") !== -1 || t.indexOf("microfono") !== -1 || t.indexOf("por voz") !== -1 || t.indexOf("tu voz") !== -1){
+    return "Claro, Leonardo: pulsa el micrófono que está junto a la caja donde escribes, acepta el permiso si te lo pide y habla normal. Yo convierto tu voz en texto, pienso la respuesta y te la digo hablando. Con el altavoz de arriba puedes silenciarme cuando quieras.";
+  }
+  for (var m = 0; m < MODOS.length; m++){
+    for (var c = 0; c < MODOS[m].claves.length; c++){
+      if (t.indexOf(MODOS[m].claves[c]) !== -1){
+        activarModo(MODOS[m].id, true);
+        return MODOS[m].respuesta;
+      }
+    }
+  }
+  if (modoActivo){
+    for (var k = 0; k < MODOS.length; k++){
+      if (MODOS[k].id === modoActivo) return MODOS[k].respuesta;
+    }
+  }
+  return RESPUESTA_GENERAL;
+}
+
+function responder(textoUsuario, porVoz){
+  var miTurno = ++turnoRespuesta; /* si interrumpes con otra frase, esta respuesta caduca */
+  cancelarVozPendiente = false;
+  var escribiendo = document.createElement("div");
+  escribiendo.className = "escribiendo";
+  escribiendo.innerHTML = 'Capi está pensando<span class="puntos"></span>';
+  mensajesEl.appendChild(escribiendo);
+  bajarChat();
+  estadoVoz("pensando", "Pensando…");
+  setTimeout(function(){
+    escribiendo.remove();
+    if (miTurno !== turnoRespuesta) return; /* interrumpiste: ya no vale esta respuesta */
+    fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mensaje:textoUsuario})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if (miTurno !== turnoRespuesta) return;
+      var respuesta = d.respuesta || respuestaPara(textoUsuario);
+      if (d.ia) respuesta += "\n\n[" + d.ia + "]";
+      agregarMensaje("capi", respuesta);
+      if (porVoz && vozActiva && !cancelarVozPendiente) hablar(d.respuesta || respuesta);
+      else estadoVoz("listo", vozActiva ? "Listo para hablar" : "Voz silenciada");
+      cancelarVozPendiente = false;
+    })
+    .catch(function(){
+      var respuesta = respuestaPara(textoUsuario);
+      agregarMensaje("capi", respuesta);
+      estadoVoz("listo","Listo para hablar");
+    });
+  }, 50);
+}
+
+function enviar(texto, porVoz){
+  var limpio = (texto || "").trim();
+  if (!limpio) return;
+  agregarMensaje("leonardo", limpio);
+  if (chatsSesion[chatActivo] && chatsSesion[chatActivo].titulo === "Chat nuevo"){
+    chatsSesion[chatActivo].titulo = tituloCorto(limpio);
+    dibujarChats();
+  }
+  responder(limpio, !!porVoz);
+}
+
+/* ---------- Voz: escuchar a Leonardo y responder hablando ----------
+   Usa las herramientas de voz que ya trae el navegador:
+   reconocimiento (tu voz → texto) y síntesis (texto → voz de capi).
+   No se graba ni se guarda audio en esta página. */
+var vozActiva = true;          /* ¿capi responde hablando? */
+var escuchando = false;        /* ¿el micrófono está abierto ahora? */
+var estadoActual = "listo";    /* listo | escuchando | pensando | hablando */
+var reconocimiento = null;
+var avisoVozMostrado = false;
+var turnoHabla = 0;            /* evita que una voz cancelada pise el estado */
+var modoVoz = false;           /* ¿hay conversación por voz en marcha? (esfera visible) */
+var cancelarVozPendiente = false; /* cerraste la esfera mientras capi pensaba */
+var vozTerminada = false;      /* cerraste la esfera: ignora lo que quede de esa escucha */
+var sesionVozActiva = false;   /* conversación por voz abierta con el micrófono */
+var quieroEscuchar = false;    /* el reconocimiento debe seguir abierto (continuo) */
+var textoHablandoActual = "";  /* lo que capi está diciendo: para no interrumpirse a sí mismo */
+var inicioHablaEn = 0;
+var reiniciosVoz = 0;          /* freno para no reabrir el micrófono en bucle */
+var turnoRespuesta = 0;
+
+var botonVoz = document.getElementById("boton-voz");
+var estadoVozEl = document.getElementById("estado-voz");
+var botonSonido = document.getElementById("alternar-sonido");
+var iconoSonidoOn = document.getElementById("icono-sonido-on");
+var iconoSonidoOff = document.getElementById("icono-sonido-off");
+
+/* Esfera de voz: NO vive en la página principal. Solo aparece cuando
+   Leonardo pulsa el botón de hablar (micrófono junto a la caja) y se
+   queda durante esa conversación: escuchando, pensando y hablando.
+   Al cerrar, silenciar o terminar desaparece y vuelve el chat limpio.
+   Al escribir mensajes nunca sale. */
+var esferaVozEl = document.getElementById("esfera-voz");
+var esferaEstadoEl = document.getElementById("esfera-estado");
+var esferaTextoEl = document.getElementById("esfera-texto");
+var botonCerrarVoz = document.getElementById("cerrar-voz");
+var botonMicVoz = document.getElementById("mic-voz");
+var esferaAyudaEl = document.getElementById("esfera-ayuda");
+var TITULOS_ESFERA = { escuchando:"Escuchando", pensando:"Pensando", hablando:"Hablando" };
+var AYUDAS_ESFERA = {
+  escuchando:"Te escucho · toca × para terminar",
+  pensando:"Puedes interrumpirme hablando",
+  hablando:"Puedes interrumpirme hablando o tocar el micrófono"
+};
+
+function actualizarEsfera(estado){
+  var visible = modoVoz && !!TITULOS_ESFERA[estado];
+  var estabaVisible = esferaVozEl.classList.contains("visible");
+  esferaVozEl.className = "esfera-voz" + (visible ? " visible " + estado : "");
+  esferaVozEl.setAttribute("aria-hidden", visible ? "false" : "true");
+  if (visible){
+    esferaEstadoEl.textContent = TITULOS_ESFERA[estado];
+    esferaAyudaEl.textContent = AYUDAS_ESFERA[estado];
+    if (!estabaVisible) botonCerrarVoz.focus();
+  } else if (estabaVisible && esferaVozEl.contains(document.activeElement)){
+    botonVoz.focus();
+  }
+}
+function ocultarEsfera(){
+  modoVoz = false;
+  actualizarEsfera("listo");
+}
+
+function estadoVoz(estado, texto){
+  estadoActual = estado;
+  estadoVozEl.className = "estado-voz" + (estado === "listo" ? "" : " " + estado);
+  estadoVozEl.textContent = texto;
+  botonVoz.classList.toggle("escuchando", estado === "escuchando");
+  if (estado === "listo") modoVoz = false;
+  actualizarEsfera(estado);
+}
+function estadoListo(){
+  estadoVoz("listo", vozActiva ? "Listo para hablar" : "Voz silenciada");
+}
+
+/* Capi habla: elige una voz en español del navegador si existe */
+function hablar(texto){
+  if (!("speechSynthesis" in window)){
+    estadoVoz("listo", "Este navegador no puede hablar; te respondo por escrito");
+    return;
+  }
+  var miTurno = ++turnoHabla;
+  window.speechSynthesis.cancel();
+  var frase = new SpeechSynthesisUtterance(texto.replace(/\n+/g, ". "));
+  frase.lang = VOZ_IDIOMA;
+  var voces = window.speechSynthesis.getVoices();
+  var mejorVoz = null, mejorPuntos = -1;
+  for (var i = 0; i < voces.length; i++){
+    var v = voces[i], nombre = (v.name || "").toLowerCase(), idioma = (v.lang || "").toLowerCase();
+    if (idioma.indexOf("es") !== 0) continue;
+    var puntos = 0;
+    if (idioma === "es-mx" || idioma === "es-419") puntos += 5;
+    if (nombre.indexOf("natural") !== -1 || nombre.indexOf("neural") !== -1 || nombre.indexOf("online") !== -1) puntos += 6;
+    if (nombre.indexOf("google") !== -1) puntos += 4;
+    if (nombre.indexOf("microsoft") !== -1) puntos += 3;
+    if (v.localService === false) puntos += 2;
+    if (puntos > mejorPuntos){ mejorPuntos = puntos; mejorVoz = v; }
+  }
+  if (mejorVoz) frase.voice = mejorVoz;
+  frase.rate = 0.96;
+  frase.pitch = 1.02;
+  frase.volume = 1;
+  frase.onstart = function(){
+    if (miTurno === turnoHabla) estadoVoz("hablando", "Hablando…");
+  };
+  /* Cada palabra que capi pronuncia manda un pulso a la esfera,
+     para que la onda se mueva al ritmo real de su voz. */
+  frase.onboundary = function(){
+    if (miTurno === turnoHabla) window.capiPulsoVoz = Date.now();
+  };
+  frase.onend = frase.onerror = function(){
+    if (miTurno !== turnoHabla || estadoActual !== "hablando") return;
+    if (sesionVozActiva && vozActiva){
+      /* Conversación natural: al terminar de hablar, capi te escucha otra vez */
+      esferaTextoEl.textContent = "Te escucho";
+      estadoVoz("escuchando", "Escuchando… habla ahora");
+      iniciarReconocimiento();
+    } else {
+      estadoListo();
+    }
+  };
+  /* La esfera SOLO aparece si pulsaste el botón de hablar.
+     Si escribiste el mensaje, capi responde sin esfera. */
+  modoVoz = sesionVozActiva;
+  textoHablandoActual = texto;
+  inicioHablaEn = Date.now();
+  esferaTextoEl.textContent = texto;
+  estadoVoz("hablando", "Hablando…");
+  /* Mientras capi habla, el micrófono vigila por si le interrumpes */
+  if (sesionVozActiva) iniciarReconocimiento();
+  window.speechSynthesis.speak(frase);
+}
+function callar(){
+  turnoHabla++;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+/* Algunos navegadores cargan las voces un poco después de abrir */
+if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+
+/* Silenciar / activar la voz de capi */
+botonSonido.addEventListener("click", function(){
+  vozActiva = !vozActiva;
+  botonSonido.setAttribute("aria-pressed", vozActiva ? "true" : "false");
+  botonSonido.setAttribute("aria-label", vozActiva ? "Silenciar la voz de capi" : "Activar la voz de capi");
+  botonSonido.title = vozActiva ? "Silenciar la voz de capi" : "Activar la voz de capi";
+  iconoSonidoOn.classList.toggle("oculto", !vozActiva);
+  iconoSonidoOff.classList.toggle("oculto", vozActiva);
+  if (!vozActiva){
+    sesionVozActiva = false;
+    quieroEscuchar = false;
+    if (reconocimiento && escuchando) reconocimiento.stop();
+    callar();
+    ocultarEsfera(); /* al silenciar, la esfera desaparece */
+    estadoVoz("listo", "Voz silenciada");
+  } else if (!escuchando){
+    estadoListo();
+  }
+});
+
+/* Escuchar: tu voz se convierte en texto y se envía al chat.
+   El reconocimiento queda abierto durante toda la conversación por voz
+   (continuo, si el navegador lo permite): así puedes interrumpir a capi
+   hablando, como con Siri o ChatGPT, y capi se calla al instante. */
+function normalizarVoz(texto){
+  return texto.toLowerCase()
+    .replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i")
+    .replace(/[óòö]/g,"o").replace(/[úùü]/g,"u")
+    .replace(/[^a-zñ0-9 ]/g," ").replace(/\s+/g," ").trim();
+}
+/* ¿Lo oído es solo el eco de la propia voz de capi por el altavoz?
+   Si casi todas las palabras son las que capi está diciendo, se ignora
+   para que no se interrumpa a sí mismo. */
+function esEcoDeCapi(transcripcion){
+  if (Date.now() - inicioHablaEn < 400) return true;
+  var oido = normalizarVoz(transcripcion);
+  if (oido.replace(/ /g,"").length < 3) return true;
+  var dicho = normalizarVoz(textoHablandoActual);
+  if (dicho.indexOf(oido) !== -1) return true;
+  var palabrasDichas = {};
+  dicho.split(" ").forEach(function(p){ palabrasDichas[p] = true; });
+  var palabras = oido.split(" ");
+  var coinciden = 0;
+  palabras.forEach(function(p){ if (palabrasDichas[p]) coinciden++; });
+  return coinciden / palabras.length >= 0.6;
+}
+function iniciarReconocimiento(){
+  if (!reconocimiento) reconocimiento = crearReconocimiento();
+  if (!reconocimiento) return false;
+  quieroEscuchar = true;
+  if (escuchando) return true;
+  try{ reconocimiento.start(); }catch(e){ /* ya estaba abriéndose */ }
+  return true;
+}
+/* Interrumpir a capi: se calla ya y pasa a escucharte */
+function interrumpirYEscuchar(){
+  callar();
+  cancelarVozPendiente = true; /* que no suelte la respuesta que estaba pensando */
+  sesionVozActiva = true;
+  vozTerminada = false;
+  modoVoz = true;
+  esferaTextoEl.textContent = "Te escucho";
+  estadoVoz("escuchando", "Escuchando… habla ahora");
+  if (!iniciarReconocimiento()){
+    avisarSinVoz("Este navegador no deja hablar por micrófono en esta página, Leonardo. Prueba abriéndola en Chrome, o escríbeme en la caja de abajo: te respondo igual.");
+  }
+}
+function avisarSinVoz(mensaje){
+  sesionVozActiva = false;
+  quieroEscuchar = false;
+  estadoVoz("listo", "Micrófono no disponible");
+  if (!avisoVozMostrado){
+    avisoVozMostrado = true;
+    agregarMensaje("capi", mensaje);
+  }
+}
+function crearReconocimiento(){
+  var Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Reconocimiento) return null;
+  var rec = new Reconocimiento();
+  rec.lang = VOZ_IDIOMA;
+  rec.interimResults = true;   /* muestra lo que vas diciendo */
+  rec.continuous = true;       /* abierto toda la conversación: puedes interrumpir */
+
+  rec.onstart = function(){
+    escuchando = true;
+    botonVoz.setAttribute("aria-pressed", "true");
+    botonVoz.setAttribute("aria-label", "Conversación por voz activa: toca para terminar");
+    botonVoz.title = "Conversación por voz activa: toca para terminar";
+    modoVoz = true; /* conversación por voz: la esfera se queda */
+    /* Si capi está pensando o hablando, esto es solo vigilancia para
+       detectar tu interrupción: el estado no cambia todavía. */
+    if (estadoActual === "listo"){
+      esferaTextoEl.textContent = "Habla ahora";
+      estadoVoz("escuchando", "Escuchando… habla ahora");
+    }
+  };
+  rec.onresult = function(evento){
+    if (vozTerminada) return;
+    reiniciosVoz = 0;
+    var parcial = "", final = "";
+    for (var i = evento.resultIndex; i < evento.results.length; i++){
+      if (evento.results[i].isFinal) final += evento.results[i][0].transcript;
+      else parcial += evento.results[i][0].transcript;
+    }
+    var oido = (final || parcial).trim();
+    if (!oido) return;
+
+    if (estadoActual === "hablando" || estadoActual === "pensando"){
+      /* Leonardo empieza a hablar: capi se calla inmediatamente.
+         Solo se descarta si es el eco de la propia voz de capi. */
+      if (estadoActual === "hablando" && esEcoDeCapi(oido)) return;
+      if (normalizarVoz(oido).replace(/ /g,"").length < 3) return;
+      callar();
+      cancelarVozPendiente = true;
+      modoVoz = true;
+      esferaTextoEl.textContent = "“" + oido + "”";
+      estadoVoz("escuchando", "Escuchando… habla ahora");
+      if (final.trim()){
+        entradaEl.value = "";
+        ajustarEntrada();
+        enviar(final, true);
+      } else {
+        entradaEl.value = parcial;
+        ajustarEntrada();
+      }
+      return;
+    }
+
+    if (parcial){
+      entradaEl.value = parcial;
+      ajustarEntrada();
+      esferaTextoEl.textContent = "“" + parcial + "”";
+    }
+    if (final.trim()){
+      entradaEl.value = "";
+      ajustarEntrada();
+      esferaTextoEl.textContent = "“" + final.trim() + "”";
+      enviar(final, true);
+    }
+  };
+  rec.onerror = function(evento){
+    if (evento.error === "aborted") return; /* paraste tú: sin aviso */
+    if (evento.error === "not-allowed" || evento.error === "service-not-allowed"){
+      avisarSinVoz("No pude usar tu micrófono, Leonardo. Revisa que le diste permiso a esta página en los ajustes del navegador y vuelve a pulsar el micrófono. Mientras tanto, puedes escribirme aquí abajo.");
+    } else if (evento.error === "audio-capture"){
+      avisarSinVoz("No encontré un micrófono en este aparato, Leonardo. Puedes seguir escribiéndome en la caja de abajo.");
+    }
+    /* "no-speech" y fallos pasajeros: onend reabre el micrófono si la
+       conversación sigue, con un freno para no entrar en bucle. */
+  };
+  rec.onend = function(){
+    escuchando = false;
+    botonVoz.setAttribute("aria-pressed", "false");
+    botonVoz.setAttribute("aria-label", "Hablar con capi");
+    botonVoz.title = "Hablar con capi";
+    if (quieroEscuchar && sesionVozActiva && !vozTerminada && reiniciosVoz < 8){
+      /* Algunos navegadores cierran el reconocimiento solos: se reabre
+         para seguir la conversación y poder interrumpir a capi. */
+      reiniciosVoz++;
+      setTimeout(function(){
+        if (quieroEscuchar && sesionVozActiva && !vozTerminada) iniciarReconocimiento();
+      }, 300);
+      return;
+    }
+    if (estadoActual === "escuchando"){
+      sesionVozActiva = false;
+      quieroEscuchar = false;
+      estadoListo();
+    }
+    /* Si capi sigue hablando sin vigilancia, aún puedes interrumpirle
+       tocando el micrófono de la esfera. */
+  };
+  return rec;
+}
+
+botonVoz.addEventListener("click", function(){
+  if (estadoActual === "hablando" || estadoActual === "pensando"){
+    interrumpirYEscuchar(); /* capi se calla al instante y te escucha */
+    return;
+  }
+  if (sesionVozActiva){
+    terminarVoz();
+    return;
+  }
+  sesionVozActiva = true;
+  vozTerminada = false;
+  reiniciosVoz = 0;
+  modoVoz = true;
+  esferaTextoEl.textContent = "Habla ahora";
+  estadoVoz("escuchando", "Escuchando… habla ahora");
+  if (!iniciarReconocimiento()){
+    avisarSinVoz("Este navegador no deja hablar por micrófono en esta página, Leonardo. Prueba abriéndola en Chrome, o escríbeme en la caja de abajo: te respondo igual.");
+  }
+});
+/* Micrófono dentro de la esfera: interrumpir a capi sin cerrar la voz */
+botonMicVoz.addEventListener("click", function(){
+  if (estadoActual === "escuchando"){
+    esferaTextoEl.textContent = "Te escucho";
+    return;
+  }
+  interrumpirYEscuchar();
+});
+
+/* Terminar la conversación por voz desde la esfera (botón × o Escape) */
+function terminarVoz(){
+  vozTerminada = true;
+  sesionVozActiva = false;
+  quieroEscuchar = false;
+  if (estadoActual === "pensando") cancelarVozPendiente = true;
+  if (escuchando && reconocimiento) reconocimiento.stop();
+  callar();
+  ocultarEsfera();
+  estadoListo();
+}
+botonCerrarVoz.addEventListener("click", terminarVoz);
+
+/* ---------- Modos (internos, sin botones en pantalla) ----------
+   Capi elige el tema por tus palabras; nada se muestra arriba. */
+function activarModo(id, silencioso){
+  modoActivo = id;
+}
+
+/* ---------- Sugerencias ---------- */
+var SUGERENCIAS = [
+  "Redacta un correo para un cliente",
+  "Quiero hacer un vídeo del universo",
+  "¿Cómo sigo con CitaSegura?",
+  "Enséñame qué es un repo",
+  "Tengo un error en mi HTML",
+  "Idea para un juego en Roblox"
+];
+var sugerenciasEl = document.getElementById("sugerencias");
+function mostrarSugerencias(){ sugerenciasEl.hidden = false; }
+function ocultarSugerencias(){ sugerenciasEl.hidden = true; }
+SUGERENCIAS.forEach(function(texto){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "sugerencia";
+  b.textContent = texto;
+  b.addEventListener("click", function(){
+    ocultarSugerencias();
+    enviar(texto);
+  });
+  sugerenciasEl.appendChild(b);
+});
+document.getElementById("ver-sugerencias").addEventListener("click", function(){
+  cerrarDetalle();
+  cerrarPanel(); /* en móvil, vuelve al chat para verlas */
+  mostrarSugerencias();
+  agregarMensaje("capi", "Aquí tienes algunas ideas, Leonardo. Toca una o escríbeme lo tuyo:");
+});
+
+/* ---------- Proyectos y reglas (se dibujan desde EDITAR 1 y 2) ----------
+   En el panel solo va el nombre corto, como en ChatGPT/Claude.
+   La descripción y el siguiente paso se abren al tocar el proyecto. */
+var listaProyectos = document.getElementById("lista-proyectos");
+var ICONO_CARPETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+PROYECTOS.slice(0, 4).forEach(function(p){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "fila-lateral";
+  b.innerHTML = ICONO_CARPETA + '<span class="nombre-fila">' + escapar(p.corto || p.nombre) + "</span>";
+  b.addEventListener("click", function(){ abrirDetalleProyecto(p); });
+  listaProyectos.appendChild(b);
+});
+
+var listaReglas = document.getElementById("lista-reglas");
+REGLAS.forEach(function(regla, i){
+  var li = document.createElement("li");
+  li.innerHTML = '<span class="punto">' + (i + 1) + "</span><span>" + escapar(regla) + "</span>";
+  listaReglas.appendChild(li);
+});
+
+/* ---------- Conectores (se dibujan desde EDITAR 2b) ----------
+   Prototipo visual: el botón Conectar no conecta ninguna cuenta
+   real ni pide contraseñas; solo explica cómo sería el permiso. */
+var listaConectores = document.getElementById("lista-conectores");
+var avisoConector = document.getElementById("aviso-conector");
+CONECTORES.forEach(function(conector){
+  var fila = document.createElement("div");
+  fila.className = "conector";
+
+  var icono = document.createElement("div");
+  icono.className = "conector-icono";
+  icono.setAttribute("aria-hidden", "true");
+  icono.textContent = conector.icono;
+  fila.appendChild(icono);
+
+  var info = document.createElement("div");
+  info.className = "conector-info";
+  var cabecera = document.createElement("div");
+  cabecera.className = "conector-nombre";
+  var nombre = document.createElement("h4");
+  nombre.textContent = conector.nombre;
+  var estado = document.createElement("span");
+  estado.className = "estado-conector";
+  estado.textContent = "No conectado";
+  cabecera.appendChild(nombre);
+  cabecera.appendChild(estado);
+  info.appendChild(cabecera);
+
+  var texto = document.createElement("p");
+  texto.textContent = conector.texto;
+  info.appendChild(texto);
+
+  var permisos = document.createElement("ul");
+  permisos.className = "permisos";
+  permisos.setAttribute("aria-label", "Permisos de " + conector.nombre);
+  conector.permisos.forEach(function(permiso){
+    var li = document.createElement("li");
+    if (permiso.indexOf("solo con aprobación") !== -1) li.className = "aprobacion";
+    li.textContent = permiso;
+    permisos.appendChild(li);
+  });
+  info.appendChild(permisos);
+  fila.appendChild(info);
+
+  var boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-conectar";
+  boton.textContent = "Conectar";
+  boton.setAttribute("aria-label", "Conectar " + conector.nombre + " (prototipo: todavía no conecta cuentas reales)");
+  boton.addEventListener("click", function(){
+    var filas = listaConectores.querySelectorAll(".conector.seleccionado");
+    for (var i = 0; i < filas.length; i++) filas[i].classList.remove("seleccionado");
+    fila.classList.add("seleccionado");
+    avisoConector.hidden = false;
+    avisoConector.textContent =
+      "Prototipo: todavía no se conecta " + conector.nombre + ". " +
+      "En la versión real, tu asistente abriría la pantalla oficial de permiso " +
+      "para que tú aceptes qué puede revisar y qué necesita tu aprobación. " +
+      "Nunca te pediría tu contraseña aquí.";
+  });
+  fila.appendChild(boton);
+
+  listaConectores.appendChild(fila);
+});
+
+/* ---------- Voz y segundo plano (interruptores de prototipo) ----------
+   Se mueven para ver cómo quedaría, pero no activan escucha ni
+   trabajo real en segundo plano: en web, el iPhone no deja
+   escuchar siempre. La versión real necesita app en el celular
+   y programa en la computadora, con los permisos de Leonardo. */
+var avisoVozSegundo = document.getElementById("aviso-voz-segundo");
+var interruptores = document.querySelectorAll("#lista-interruptores .interruptor");
+for (var n = 0; n < interruptores.length; n++){
+  interruptores[n].addEventListener("click", function(){
+    var encendido = this.getAttribute("aria-checked") !== "true";
+    this.setAttribute("aria-checked", encendido ? "true" : "false");
+    var fila = this.parentNode;
+    if (fila && fila.classList) fila.classList.toggle("encendida", encendido);
+    var estado = fila ? fila.querySelector(".estado-interruptor") : null;
+    if (estado) estado.textContent = (encendido ? "Activado" : "Desactivado") + " · prototipo";
+    avisoVozSegundo.hidden = false;
+    avisoVozSegundo.textContent =
+      "Prototipo: «" + this.getAttribute("data-nombre") + "» queda " +
+      (encendido ? "activado" : "desactivado") + " en esta pantalla. " +
+      "Todavía no escucha ni trabaja en segundo plano de verdad: eso llega " +
+      "con la app en tu celular y el programa en tu computadora, con tus permisos.";
+  });
+}
+
+/* ---------- Memoria guardada en este navegador ---------- */
+var CLAVE_MEMORIA = "capi-personal-simple-memoria";
+var NOTAS_INICIALES = [
+  "Leonardo quiere trabajar detrás de cámara para clientes, no ser influencer.",
+  "Aprender paso a paso, viendo cómo se hace, como un tutorial en vivo.",
+  "Capi Personal serio: en Lovable, con el código guardado en GitHub (eltors93/capi-personal)."
+];
+function leerNotas(){
+  try{
+    var guardado = localStorage.getItem(CLAVE_MEMORIA);
+    if (guardado === null){
+      localStorage.setItem(CLAVE_MEMORIA, JSON.stringify(NOTAS_INICIALES));
+      return NOTAS_INICIALES.slice();
+    }
+    var notas = JSON.parse(guardado);
+    return Array.isArray(notas) ? notas : [];
+  }catch(e){ return NOTAS_INICIALES.slice(); }
+}
+function guardarNotas(notas){
+  try{ localStorage.setItem(CLAVE_MEMORIA, JSON.stringify(notas)); }catch(e){}
+  dibujarNotas(notas);
+}
+var listaNotas = document.getElementById("lista-notas");
+function dibujarNotas(notas){
+  var contador = document.getElementById("contador-memoria");
+  if (contador) contador.textContent = notas.length;
+  listaNotas.innerHTML = "";
+  if (!notas.length){
+    var vacio = document.createElement("p");
+    vacio.className = "vacio";
+    vacio.textContent = "Todavía no hay notas. Escribe la primera arriba.";
+    listaNotas.appendChild(vacio);
+    return;
+  }
+  notas.forEach(function(nota, indice){
+    var caja = document.createElement("div");
+    caja.className = "nota";
+    var texto = document.createElement("p");
+    texto.textContent = nota;
+    caja.appendChild(texto);
+
+    var acciones = document.createElement("div");
+    acciones.className = "nota-acciones";
+
+    var editar = document.createElement("button");
+    editar.type = "button"; editar.className = "mini"; editar.textContent = "Editar";
+    editar.addEventListener("click", function(){
+      var area = document.createElement("textarea");
+      area.rows = 3; area.value = nota;
+      area.setAttribute("aria-label", "Editar nota");
+      caja.replaceChild(area, texto);
+      acciones.innerHTML = "";
+      var guardar = document.createElement("button");
+      guardar.type = "button"; guardar.className = "mini"; guardar.textContent = "Guardar cambio";
+      guardar.addEventListener("click", function(){
+        var nuevas = leerNotas();
+        var valor = area.value.trim();
+        if (valor) nuevas[indice] = valor; else nuevas.splice(indice, 1);
+        guardarNotas(nuevas);
+        avisar("Nota actualizada en este navegador.");
+      });
+      var cancelar = document.createElement("button");
+      cancelar.type = "button"; cancelar.className = "mini"; cancelar.textContent = "Cancelar";
+      cancelar.addEventListener("click", function(){ dibujarNotas(leerNotas()); });
+      acciones.appendChild(guardar); acciones.appendChild(cancelar);
+      area.focus();
+    });
+
+    var borrar = document.createElement("button");
+    borrar.type = "button"; borrar.className = "mini peligro"; borrar.textContent = "Borrar";
+    borrar.addEventListener("click", function(){
+      var nuevas = leerNotas();
+      nuevas.splice(indice, 1);
+      guardarNotas(nuevas);
+      avisar("Nota borrada.");
+    });
+
+    acciones.appendChild(editar); acciones.appendChild(borrar);
+    caja.appendChild(acciones);
+    listaNotas.appendChild(caja);
+  });
+}
+var avisoEl = document.getElementById("aviso-guardado");
+function avisar(texto){
+  avisoEl.textContent = texto;
+  setTimeout(function(){ avisoEl.textContent = ""; }, 3500);
+}
+document.getElementById("form-memoria").addEventListener("submit", function(evento){
+  evento.preventDefault();
+  var campo = document.getElementById("nueva-nota");
+  var valor = campo.value.trim();
+  if (!valor){ avisar("Escribe algo primero."); campo.focus(); return; }
+  var notas = leerNotas();
+  notas.unshift(valor);
+  guardarNotas(notas);
+  campo.value = "";
+  avisar("Guardada en la memoria de este navegador.");
+});
+dibujarNotas(leerNotas());
+
+/* ---------- Chat: enviar, Enter y limpiar ---------- */
+document.getElementById("form-chat").addEventListener("submit", function(evento){
+  evento.preventDefault();
+  enviar(entradaEl.value);
+  entradaEl.value = "";
+  ajustarEntrada();
+  entradaEl.focus();
+});
+entradaEl.addEventListener("keydown", function(evento){
+  if (evento.key === "Enter" && !evento.shiftKey){
+    evento.preventDefault();
+    enviar(entradaEl.value);
+    entradaEl.value = "";
+    ajustarEntrada();
+  }
+});
+/* La caja de escribir crece con el texto, como en las apps de IA */
+function ajustarEntrada(){
+  entradaEl.style.height = "auto";
+  entradaEl.style.height = Math.min(entradaEl.scrollHeight, 120) + "px";
+}
+entradaEl.addEventListener("input", ajustarEntrada);
+entradaEl.addEventListener("focus", function(){
+  setTimeout(bajarChat, 300); /* al abrir el teclado, baja al último mensaje */
+});
+document.getElementById("limpiar-chat").addEventListener("click", function(){
+  turnoRespuesta++; /* cancela una respuesta que estuviera pensando */
+  sesionVozActiva = false;
+  quieroEscuchar = false;
+  if (escuchando && reconocimiento) reconocimiento.stop();
+  callar();
+  estadoListo();
+  mensajesEl.innerHTML = "";
+  ocultarSugerencias();
+  if (chatsSesion[chatActivo]){
+    chatsSesion[chatActivo].titulo = "Chat nuevo";
+    chatsSesion[chatActivo].html = null;
+    dibujarChats();
+  }
+  bienvenida();
+});
+
+/* ---------- Chats recientes y nuevo chat ----------
+   Como en ChatGPT/Claude: cada conversación de esta visita queda en
+   la lista con un título corto y puedes volver a ella tocándola.
+   No se guardan al cerrar la página; la memoria sí, como antes. */
+var chatsSesion = [{ titulo:"Chat nuevo", html:null }];
+var chatActivo = 0;
+var listaChats = document.getElementById("lista-chats");
+
+function tituloCorto(texto){
+  var limpio = texto.replace(/\s+/g, " ").trim();
+  return limpio.length > 34 ? limpio.slice(0, 34).trim() + "…" : limpio;
+}
+function dibujarChats(){
+  listaChats.innerHTML = "";
+  chatsSesion.forEach(function(chat, indice){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fila-lateral" + (indice === chatActivo ? " activa" : "");
+    if (indice === chatActivo) b.setAttribute("aria-current", "true");
+    b.title = chat.titulo;
+    b.innerHTML = '<span class="nombre-fila">' + escapar(chat.titulo) + "</span>";
+    b.addEventListener("click", function(){ abrirChat(indice); });
+    listaChats.appendChild(b);
+  });
+}
+function guardarChatActual(){
+  var copia = mensajesEl.cloneNode(true);
+  var pensando = copia.querySelector(".escribiendo");
+  if (pensando) pensando.remove();
+  if (chatsSesion[chatActivo]) chatsSesion[chatActivo].html = copia.innerHTML;
+}
+function detenerVozParaCambiar(){
+  turnoRespuesta++; /* que una respuesta pendiente no caiga en otro chat */
+  sesionVozActiva = false;
+  quieroEscuchar = false;
+  if (escuchando && reconocimiento) reconocimiento.stop();
+  callar();
+  ocultarEsfera();
+  estadoListo();
+}
+function abrirChat(indice){
+  cerrarPanel();
+  if (indice === chatActivo) return;
+  detenerVozParaCambiar();
+  guardarChatActual();
+  chatActivo = indice;
+  mensajesEl.innerHTML = chatsSesion[indice].html || "";
+  ocultarSugerencias();
+  if (!mensajesEl.children.length) bienvenida();
+  dibujarChats();
+  bajarChat();
+}
+function nuevoChat(){
+  cerrarPanel();
+  var hayConversacion = !!mensajesEl.querySelector(".mensaje.leonardo");
+  if (!hayConversacion && chatsSesion[chatActivo].titulo === "Chat nuevo"){
+    entradaEl.focus(); /* ya estás en un chat nuevo: no duplicar */
+    return;
+  }
+  detenerVozParaCambiar();
+  guardarChatActual();
+  chatsSesion.unshift({ titulo:"Chat nuevo", html:null });
+  chatActivo = 0;
+  mensajesEl.innerHTML = "";
+  ocultarSugerencias();
+  bienvenida();
+  dibujarChats();
+  entradaEl.focus();
+}
+document.getElementById("nuevo-chat").addEventListener("click", nuevoChat);
+
+/* ---------- Detalle al tocar: proyecto, memoria o ajustes ---------- */
+var detalleEl = document.getElementById("detalle");
+var detalleTituloEl = document.getElementById("detalle-titulo");
+var proyectoAbierto = null;
+var focoAntesDetalle = null;
+
+function abrirDetalle(seccionId, titulo){
+  cerrarPanel(); /* en móvil, el menú se cierra y queda el detalle */
+  focoAntesDetalle = document.activeElement;
+  ["detalle-proyecto", "detalle-memoria", "detalle-ajustes"].forEach(function(id){
+    document.getElementById(id).hidden = id !== seccionId;
+  });
+  detalleTituloEl.textContent = titulo;
+  detalleEl.hidden = false;
+  document.getElementById("cerrar-detalle").focus();
+}
+function cerrarDetalle(){
+  if (detalleEl.hidden) return;
+  detalleEl.hidden = true;
+  proyectoAbierto = null;
+  if (window.innerWidth <= 880) botonAbrirPanel.focus(); /* el menú está cerrado */
+  else if (focoAntesDetalle && focoAntesDetalle.focus) focoAntesDetalle.focus();
+}
+function abrirDetalleProyecto(p){
+  proyectoAbierto = p;
+  document.getElementById("detalle-proyecto-etiqueta").textContent = p.etiqueta;
+  document.getElementById("detalle-proyecto-texto").textContent = p.texto;
+  document.getElementById("detalle-proyecto-siguiente").textContent = p.siguiente;
+  abrirDetalle("detalle-proyecto", p.corto || p.nombre);
+}
+document.getElementById("preguntar-proyecto").addEventListener("click", function(){
+  if (!proyectoAbierto) return;
+  var nombre = proyectoAbierto.nombre;
+  cerrarDetalle();
+  cerrarPanel();
+  enviar("Háblame de " + nombre);
+});
+document.getElementById("abrir-memoria").addEventListener("click", function(){
+  abrirDetalle("detalle-memoria", "Memoria");
+});
+document.getElementById("abrir-ajustes").addEventListener("click", function(){
+  abrirDetalle("detalle-ajustes", "Ajustes");
+});
+document.getElementById("cerrar-detalle").addEventListener("click", cerrarDetalle);
+detalleEl.addEventListener("click", function(evento){
+  if (evento.target === detalleEl) cerrarDetalle(); /* tocar fuera cierra */
+});
+
+/* ---------- Menú móvil: chats, proyectos y memoria ---------- */
+var botonAbrirPanel = document.getElementById("abrir-panel");
+function abrirPanel(){
+  document.body.classList.add("panel-abierto");
+  botonAbrirPanel.setAttribute("aria-expanded", "true");
+}
+function cerrarPanel(){
+  document.body.classList.remove("panel-abierto");
+  botonAbrirPanel.setAttribute("aria-expanded", "false");
+}
+botonAbrirPanel.addEventListener("click", abrirPanel);
+document.getElementById("cerrar-panel").addEventListener("click", cerrarPanel);
+document.getElementById("fondo-panel").addEventListener("click", cerrarPanel);
+document.addEventListener("keydown", function(evento){
+  if (evento.key !== "Escape") return;
+  if (esferaVozEl.classList.contains("visible")) terminarVoz();
+  else if (!detalleEl.hidden) cerrarDetalle();
+  else cerrarPanel();
+});
+
+/* ---------- Descargar este mismo archivo HTML ---------- */
+document.getElementById("descargar").addEventListener("click", function(){
+  var copia = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var blob = new Blob([copia], { type:"text/html;charset=utf-8" });
+  var enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(blob);
+  enlace.download = "capi-personal-simple.html";
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(function(){ URL.revokeObjectURL(enlace.href); }, 2000);
+});
+
+/* ---------- Bienvenida ---------- */
+function bienvenida(){
+  agregarMensaje("capi",
+    "Hola, Leonardo. Soy capi. Escríbeme o pulsa el micrófono junto a la caja de mensajes y háblame: te respondo también con voz.");
+}
+if (!mensajesEl.children.length) bienvenida();
+dibujarChats();
+</script>
+<script>
+/* ============================================================
+   ESFERA 4 — la que eligió Leonardo (abajo a la derecha)
+   Miles de partículas diminutas forman la superficie: magenta
+   a la izquierda, violeta en el centro y cian a la derecha.
+   El borde brilla más que el interior oscuro (volumen 3D) y
+   una onda de luz cruza el centro, como una voz. Hay polvo
+   de partículas escapando alrededor y reflejo en el suelo.
+   Gira despacio; al escuchar respira y al hablar la onda crece.
+   No necesita imágenes: se dibuja aquí, en este archivo.
+   ============================================================ */
+(function(){
+  var reducido = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function mezcla(a, b, t){
+    return [Math.round(a[0]+(b[0]-a[0])*t),
+            Math.round(a[1]+(b[1]-a[1])*t),
+            Math.round(a[2]+(b[2]-a[2])*t)];
+  }
+  /* Colores de la 4: rosa-magenta → violeta → azul → cian */
+  var ROSA=[244,114,182], MAGENTA=[217,70,239], VIOLETA=[139,92,246],
+      AZUL=[59,130,246], CIAN=[34,211,238];
+  function colorEn(t){ /* t: 0 izquierda (rosa) → 1 derecha (cian) */
+    if (t < .30) return mezcla(ROSA, MAGENTA, t/.30);
+    if (t < .55) return mezcla(MAGENTA, VIOLETA, (t-.30)/.25);
+    if (t < .80) return mezcla(VIOLETA, AZUL, (t-.55)/.25);
+    return mezcla(AZUL, CIAN, (t-.80)/.20);
+  }
+
+  /* Puntito de luz suave pre-dibujado en cada color: dibujar miles
+     de estos es rápido y el brillo se suma (luz sobre luz). */
+  var PASOS_COLOR = 28, sprites = [], spriteBlanco = null;
+  function crearSprite(rgb){
+    var c = document.createElement("canvas"); c.width = c.height = 32;
+    var g = c.getContext("2d");
+    var grad = g.createRadialGradient(16,16,0,16,16,16);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(.25, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",.9)");
+    grad.addColorStop(.6, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",.28)");
+    grad.addColorStop(1, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",0)");
+    g.fillStyle = grad; g.fillRect(0,0,32,32);
+    return c;
+  }
+  for (var s = 0; s < PASOS_COLOR; s++) sprites.push(crearSprite(colorEn(s/(PASOS_COLOR-1))));
+  spriteBlanco = crearSprite([226,232,255]);
+  function spritePara(t, blanco){
+    if (blanco) return spriteBlanco;
+    var i = Math.round(Math.max(0, Math.min(1, t)) * (PASOS_COLOR-1));
+    return sprites[i];
+  }
+  function gauss(){ /* número al azar cerca de 0, como campana */
+    return (Math.random()+Math.random()+Math.random()-1.5) / 1.5;
+  }
+
+  function crearEsfera(canvas, cantidad){
+    if (!canvas) return null;
+    var ctx = canvas.getContext("2d");
+    var puntos = [], onda = [], polvo = [], suelo = [];
+    /* Superficie: puntos al azar sobre la esfera (sin rejilla) */
+    for (var i = 0; i < cantidad; i++){
+      var z = Math.random()*2 - 1;
+      var theta = Math.random() * Math.PI * 2;
+      var radio = Math.sqrt(Math.max(0, 1 - z*z));
+      puntos.push({
+        x: Math.cos(theta)*radio, y: Math.sin(theta)*radio, z: z,
+        tam: .5 + Math.pow(Math.random(), 2.2) * 1.5,
+        fase: Math.random() * Math.PI * 2,
+        blanco: Math.random() < .07
+      });
+    }
+    /* Onda interior: partículas agrupadas alrededor de la curva de voz */
+    var nOnda = Math.round(cantidad * .34);
+    for (var j = 0; j < nOnda; j++){
+      onda.push({
+        u: Math.random()*2 - 1,
+        desvio: gauss(),
+        tam: .5 + Math.pow(Math.random(), 2) * 1.6,
+        fase: Math.random() * Math.PI * 2,
+        blanco: Math.random() < .22
+      });
+    }
+    /* Polvo que se escapa de la esfera, como en la imagen */
+    for (var k = 0; k < Math.round(cantidad * .13); k++){
+      polvo.push({
+        ang: Math.random() * Math.PI * 2,
+        dist: 1.02 + Math.pow(Math.random(), 1.6) * .38,
+        tam: .4 + Math.random() * 1.1,
+        fase: Math.random() * Math.PI * 2,
+        deriva: (Math.random() - .5) * .05
+      });
+    }
+    /* Brillos del reflejo en el suelo */
+    for (var m = 0; m < 130; m++){
+      suelo.push({ u: gauss(), v: Math.random(), fase: Math.random()*Math.PI*2,
+                   tam: .4 + Math.random()*1.1 });
+    }
+    return { canvas:canvas, ctx:ctx, puntos:puntos, onda:onda,
+             polvo:polvo, suelo:suelo, ancho:0, alto:0 };
+  }
+
+  function ajustar(esfera){
+    var rect = esfera.canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(2, Math.round(rect.width * dpr));
+    var h = Math.max(2, Math.round(rect.height * dpr));
+    if (esfera.canvas.width !== w || esfera.canvas.height !== h){
+      esfera.canvas.width = w; esfera.canvas.height = h;
+    }
+    esfera.ancho = w; esfera.alto = h;
+  }
+
+  /* La curva de la voz: sube a la izquierda, baja a la derecha,
+     igual que en la esfera 4. fase la hace fluir. */
+  function curvaOnda(u, fase){
+    return Math.sin(u * 3.3 + fase) * .82 + Math.sin(u * 6.1 - fase * 1.4) * .18;
+  }
+
+  /* amplitud = nivel de voz del momento (sube y baja por sílabas al
+     hablar); energia = ese nivel ya limitado entre 0 y 1. Con ellos
+     la onda crece, las partículas vibran y el halo respira. */
+  function dibujar(esfera, tiempo, giro, amplitud, pulso, energia, faseOnda, estado){
+    ajustar(esfera);
+    var ctx = esfera.ctx, w = esfera.ancho, h = esfera.alto;
+    ctx.clearRect(0, 0, w, h);
+    var cx = w/2, cy = h/2 - Math.min(w,h)*.015;
+    var R = Math.min(w, h) * .382 * pulso;
+    var unidad = R / 130; /* tamaño base de partícula según la esfera */
+
+    /* Halo de luz alrededor: magenta a un lado, cian al otro */
+    var halo = ctx.createRadialGradient(cx, cy, R*.55, cx, cy, R*(1.35+energia*.35));
+    halo.addColorStop(0, "rgba(124,58,237," + (.10+energia*.16) + ")");
+    halo.addColorStop(.6, "rgba(99,102,241," + (.04+energia*.07) + ")");
+    halo.addColorStop(1, "rgba(56,189,248,0)");
+    ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
+    var haloL = ctx.createRadialGradient(cx-R*.85, cy, 0, cx-R*.85, cy, R*(.85+energia*.3));
+    haloL.addColorStop(0, "rgba(217,70,239," + (.11+energia*.15) + ")"); haloL.addColorStop(1, "rgba(217,70,239,0)");
+    ctx.fillStyle = haloL; ctx.fillRect(0, 0, w, h);
+    var haloR = ctx.createRadialGradient(cx+R*.85, cy-R*.25, 0, cx+R*.85, cy-R*.25, R*(.85+energia*.3));
+    haloR.addColorStop(0, "rgba(34,211,238," + (.10+energia*.14) + ")"); haloR.addColorStop(1, "rgba(34,211,238,0)");
+    ctx.fillStyle = haloR; ctx.fillRect(0, 0, w, h);
+
+    /* Reflejo en el suelo, con brillos sueltos */
+    ctx.save();
+    ctx.translate(cx, cy + R*1.14); ctx.scale(1, .20);
+    var reflejo = ctx.createRadialGradient(0, 0, 0, 0, 0, R*1.02);
+    reflejo.addColorStop(0, "rgba(168,85,247," + (.18+energia*.18) + ")");
+    reflejo.addColorStop(.55, "rgba(99,102,241," + (.08+energia*.08) + ")");
+    reflejo.addColorStop(1, "rgba(56,189,248,0)");
+    ctx.fillStyle = reflejo;
+    ctx.beginPath(); ctx.arc(0, 0, R*1.02, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.globalCompositeOperation = "lighter";
+    for (var q = 0; q < esfera.suelo.length; q++){
+      var sp = esfera.suelo[q];
+      var brilloSuelo = .25 + .75 * Math.abs(Math.sin(tiempo*1.3 + sp.fase));
+      ctx.globalAlpha = .5 * brilloSuelo * (1 - sp.v*.75);
+      var tamS = sp.tam * unidad * 2.4;
+      ctx.drawImage(spritePara((sp.u+1)/2, false),
+        cx + sp.u*R*.95 - tamS/2, cy + R*1.10 + sp.v*R*.17 - tamS/2, tamS, tamS);
+    }
+
+    /* Interior oscuro con volumen: luz suave en los bordes */
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    var interior = ctx.createRadialGradient(cx, cy, R*.1, cx, cy, R);
+    interior.addColorStop(0, "rgba(8,6,20,.55)");
+    interior.addColorStop(.72, "rgba(20,12,44,.30)");
+    interior.addColorStop(.94, "rgba(76,29,149,.20)");
+    interior.addColorStop(1, "rgba(124,58,237,.05)");
+    ctx.fillStyle = interior;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fill();
+
+    /* A partir de aquí, la luz se suma como en la imagen */
+    ctx.globalCompositeOperation = "lighter";
+
+    /* Polvo escapando alrededor */
+    for (var d = 0; d < esfera.polvo.length; d++){
+      var dp = esfera.polvo[d];
+      var ang = dp.ang + tiempo * dp.deriva * (1 + energia*3);
+      /* Al hablar, el polvo se aleja y tiembla con la voz */
+      var distD = dp.dist * (1 + energia*.07) +
+                  Math.sin(tiempo*17 + dp.fase*4) * energia * .018;
+      var pxD = cx + Math.cos(ang) * R * distD;
+      var pyD = cy + Math.sin(ang) * R * distD * .98;
+      var tD = (Math.cos(ang) + 1) / 2;
+      ctx.globalAlpha = (.5 + energia*.4) * Math.pow(Math.max(0, 1.42 - dp.dist), 1.4) *
+                        (.45 + .55 * Math.abs(Math.sin(tiempo*(.9+energia*5) + dp.fase)));
+      var tamD = dp.tam * unidad * (2.6 + energia*1.6);
+      ctx.drawImage(spritePara(tD, false), pxD - tamD/2, pyD - tamD/2, tamD, tamD);
+    }
+
+
+    /* Órbitas finas de partículas alrededor, inclinadas y con
+       profundidad: la mitad de atrás se dibuja antes que la esfera
+       y la de delante después, como un anillo real en 3D. */
+    function orbita(frente){
+      /* Las órbitas se mecen y giran según el estado: despacio al
+         pensar, respirando al escuchar y vivas al hablar. El giro
+         acumulado evita saltos al cambiar de estado. */
+      var balanceo = estado === "hablando" ? .13 : estado === "escuchando" ? .08 : .04;
+      var anillos = [
+        { radio:1.15 + energia*.035, inclinacion:-.31 + Math.sin(tiempo*.9)*balanceo, aplastado:.30 + energia*.05, alfa:.5 + energia*.35 },
+        { radio:1.27 + energia*.05, inclinacion:.24 + Math.cos(tiempo*.7)*balanceo, aplastado:.24 + energia*.04, alfa:.34 + energia*.3 }
+      ];
+      for (var a = 0; a < anillos.length; a++){
+        var an = anillos[a];
+        var cosI = Math.cos(an.inclinacion), sinI = Math.sin(an.inclinacion);
+        for (var g = 0; g < 180; g++){
+          var ang = g / 180 * Math.PI * 2 + giro * (a ? -.55 : .8);
+          var ex = Math.cos(ang) * an.radio;
+          var ey = Math.sin(ang) * an.radio * an.aplastado;
+          var esFrente = Math.sin(ang) > 0;
+          if (esFrente !== frente) continue;
+          var rx = ex * cosI - ey * sinI;
+          var ry = ex * sinI + ey * cosI;
+          var profundidad = .35 + .65 * Math.abs(Math.sin(ang));
+          ctx.globalAlpha = Math.min(1, an.alfa * profundidad * (frente ? 1 : .55));
+          var tamA = unidad * (1.5 + profundidad * 1.6 + energia * 1.1);
+          ctx.drawImage(spritePara((rx/an.radio+1)/2, g % 37 === 0),
+            cx + rx*R - tamA/2, cy + ry*R - tamA/2, tamA, tamA);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    orbita(false);
+
+    /* Superficie de partículas girando en 3D.
+       Brilla más en el borde (silueta) y menos de frente y detrás:
+       eso es lo que le da el volumen de esfera de cristal. */
+    var cosY = Math.cos(giro), sinY = Math.sin(giro);
+    var inclinacion = .30, cosX = Math.cos(inclinacion), sinX = Math.sin(inclinacion);
+    for (var i = 0; i < esfera.puntos.length; i++){
+      var p = esfera.puntos[i];
+      var x = p.x * cosY + p.z * sinY;
+      var z = -p.x * sinY + p.z * cosY;
+      var y = p.y * cosX - z * sinX;
+      z = p.y * sinX + z * cosX;
+      var borde = Math.pow(1 - Math.abs(z), 1.35);       /* 1 en la silueta */
+      var frente = z >= 0 ? 1 : .38;                     /* detrás, tenue */
+      /* Vibración: cada partícula tiembla hacia fuera con la voz,
+         más fuerte en el borde; al hablar se nota claramente. */
+      var vibra = 1 + energia * .045 * Math.sin(tiempo*23 + p.fase*5) * (.35 + borde);
+      var parpadeo = .72 + .28 * Math.sin(tiempo*(2.1 + energia*11) + p.fase);
+      ctx.globalAlpha = Math.min(1, (.10 + borde * (1.05 + energia*.35)) * frente * parpadeo);
+      var tam = p.tam * unidad * (1.7 + borde * 2.1 + energia * .9);
+      ctx.drawImage(spritePara((x+1)/2, p.blanco),
+        cx + x*R*vibra - tam/2, cy + y*R*vibra - tam/2, tam, tam);
+    }
+
+    /* Onda de luz interior: primero el resplandor ancho y suave,
+       luego las partículas de la banda y al final el hilo brillante. */
+    /* La onda interior es la voz: al hablar crece y baja por sílabas
+       (amplitud), fluye rápido (faseOnda) y engorda; al escuchar
+       respira suave y al pensar casi se duerme. */
+    var fase = -0.42 + faseOnda;
+    var amp = R * (.10 + .40 * amplitud);
+    var grosor = R * (.026 + .085 * amplitud);
+    function trazoOnda(anchoLinea, alfa, blanco){
+      var grad = ctx.createLinearGradient(cx-R, cy, cx+R, cy);
+      if (blanco){
+        grad.addColorStop(0, "rgba(255,255,255," + alfa + ")");
+        grad.addColorStop(.5, "rgba(237,233,255," + alfa + ")");
+        grad.addColorStop(1, "rgba(207,250,254," + alfa + ")");
+      } else {
+        grad.addColorStop(0, "rgba(244,114,182," + alfa + ")");
+        grad.addColorStop(.38, "rgba(192,132,252," + alfa + ")");
+        grad.addColorStop(.72, "rgba(96,165,250," + alfa + ")");
+        grad.addColorStop(1, "rgba(34,211,238," + alfa + ")");
+      }
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = anchoLinea;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      var pasos = 110;
+      for (var s2 = 0; s2 <= pasos; s2++){
+        var u = s2 / pasos * 2 - 1;
+        var envolvente = Math.pow(Math.max(0, 1 - u*u), .28);
+        var xx = cx + u * R * .995;
+        var yy = cy + curvaOnda(u, fase) * amp * envolvente;
+        if (s2 === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    trazoOnda(grosor * 3.6, .07 + energia*.10, false);
+    trazoOnda(grosor * 1.9, .14 + energia*.16, false);
+    trazoOnda(grosor * 1.05, .26 + energia*.24, false);
+
+    for (var j = 0; j < esfera.onda.length; j++){
+      var op = esfera.onda[j];
+      var env = Math.pow(Math.max(0, 1 - op.u*op.u), .28);
+      var oy = curvaOnda(op.u, fase) * amp * env +
+               op.desvio * grosor * (1.3 + energia*1.1) +
+               Math.sin(tiempo*19 + op.fase*6) * energia * R * .012;
+      var limite = Math.sqrt(Math.max(0, 1 - op.u*op.u)) * R;
+      if (Math.abs(oy) > limite) continue;               /* dentro de la esfera */
+      var cercania = 1 - Math.min(1, Math.abs(op.desvio));
+      ctx.globalAlpha = Math.min(1, (.16 + cercania * (.8 + energia*.3)) *
+                        (.7 + .3 * Math.sin(tiempo*(2.6 + energia*9) + op.fase)));
+      var tamO = op.tam * unidad * (1.8 + cercania * 2.2 + energia * 1.3);
+      ctx.drawImage(spritePara((op.u+1)/2, op.blanco),
+        cx + op.u*R - tamO/2, cy + oy - tamO/2, tamO, tamO);
+    }
+    ctx.globalAlpha = 1;
+    trazoOnda(Math.max(1, R*(.007 + energia*.008)), .6 + energia*.3, false);
+    trazoOnda(Math.max(.6, R*(.004 + energia*.004)), .95, true);
+
+    /* Luz de borde suave, sin línea dura: solo un resplandor */
+    var luzBorde = ctx.createLinearGradient(cx-R, cy, cx+R, cy);
+    luzBorde.addColorStop(0, "rgba(244,114,182,.5)");
+    luzBorde.addColorStop(.45, "rgba(167,139,250,.22)");
+    luzBorde.addColorStop(1, "rgba(34,211,238,.5)");
+    ctx.strokeStyle = luzBorde;
+    ctx.lineWidth = Math.max(1, R*(.012 + energia*.014));
+    ctx.shadowBlur = R*(.04 + energia*.09);
+    ctx.shadowColor = "rgba(139,92,246,.8)";
+    ctx.beginPath(); ctx.arc(cx, cy, R*.995, 0, Math.PI*2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    orbita(true);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  /* Solo existe la esfera grande de la conversación por voz.
+     En la página principal no hay esfera: chat limpio. */
+  var grande = crearEsfera(document.getElementById("esfera-grande"), 9000);
+  var overlay = document.getElementById("esfera-voz");
+
+  function estadoVozActual(){
+    if (!overlay || !overlay.classList.contains("visible")) return "reposo";
+    if (overlay.classList.contains("hablando")) return "hablando";
+    if (overlay.classList.contains("pensando")) return "pensando";
+    return "escuchando";
+  }
+
+  /* Nivel de voz simulado por sílabas: subidas, bajadas y mini
+     pausas como al hablar de verdad. Si el navegador avisa de cada
+     palabra (capiPulsoVoz), ese pulso real manda y sube la onda. */
+  function nivelDeVoz(t){
+    var silabas = .58 + .34 * Math.sin(t * 10.7) * Math.sin(t * 4.3 + 1.7)
+                       + .16 * Math.sin(t * 17.3 + .6);
+    if (Math.sin(t * 1.9 + .8) < -.72) silabas *= .35;  /* pausa entre frases */
+    var desdePalabra = Date.now() - (window.capiPulsoVoz || 0);
+    if (desdePalabra < 220) silabas = Math.max(silabas, 1.02 - desdePalabra / 500);
+    return Math.max(.12, Math.min(1.12, silabas));
+  }
+
+  var giro = 0, amplitud = .4, faseOnda = 0, ultimo = null;
+  function cuadro(ahora){
+    if (ultimo === null) ultimo = ahora;
+    var dt = Math.min(.05, (ahora - ultimo) / 1000);
+    ultimo = ahora;
+    var t = ahora / 1000;
+    var estado = estadoVozActual();
+
+    if (estado !== "reposo"){
+      /* Giro y flujo de la onda según el estado */
+      giro += (estado === "hablando" ? .85
+             : estado === "escuchando" ? .45 : .18) * dt;
+      faseOnda += (estado === "hablando" ? 3.4
+                 : estado === "escuchando" ? 1.6 : .65) * dt;
+
+      var objetivo = estado === "hablando" ? nivelDeVoz(t)
+                   : estado === "escuchando" ? .55 + Math.sin(t * 2.6) * .16
+                                                 + Math.sin(t * 7.3) * .06
+                   : .30 + Math.sin(t * 1.6) * .06;
+      /* Al hablar la onda reacciona rápido, sílaba a sílaba */
+      amplitud += (objetivo - amplitud) *
+                  Math.min(1, dt * (estado === "hablando" ? 17 : 5));
+
+      var energia = Math.max(0, Math.min(1, amplitud));
+      /* Pulso del cuerpo entero: crece con la voz, respira al
+         escuchar y casi quieto al pensar */
+      var pulso = estado === "hablando" ? 1 + (amplitud - .5) * .075
+                : estado === "escuchando" ? 1 + Math.sin(t * 2.6) * .022
+                : 1 + Math.sin(t * 1.6) * .009;
+
+      if (grande) dibujar(grande, t, giro, amplitud, pulso, energia, faseOnda, estado);
+    }
+    requestAnimationFrame(cuadro);
+  }
+
+  if (reducido){
+    /* Sin movimiento: una sola imagen quieta, lista para cuando
+       Leonardo pulse el botón de hablar */
+    if (grande) dibujar(grande, 1.2, .6, .65, 1, .65, .8, "hablando");
+  } else {
+    requestAnimationFrame(cuadro);
+  }
+})();
+</script>
+</body>
+</html>

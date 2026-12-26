@@ -1,0 +1,6 @@
+1. Entra en build.nvidia.com y crea tu clave API gratis.
+2. Abre clave-nvidia.txt, borra el texto de ejemplo y pega tu clave. Guarda.
+3. No pegues la clave en el chat ni la compartas.
+4. En esta carpeta abre cmd/PowerShell y ejecuta: py servidor.py
+5. Entra en http://localhost:8765 y prueba: hola, quién eres
+La memoria vive en la carpeta memoria de tu PC.
