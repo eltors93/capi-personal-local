@@ -1,0 +1,6 @@
+clave-nvidia.txt
+gmail.txt
+memoria/
+archivos/*
+!archivos/ejemplo.txt
+*.bak
